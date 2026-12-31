@@ -20,7 +20,7 @@ enum Render {
         }
         for tab in DashboardTab.allCases {
             UserDefaults.standard.set(tab.rawValue, forKey: "dashboardTab")
-            let height: CGFloat = [.overview: 940, .activity: 720, .fans: 560, .test: 620, .settings: 760][tab]!
+            let height: CGFloat = [.overview: 844, .activity: 554, .fans: 572, .test: 594, .settings: 684][tab]!
             let heat: Heat = tab == .test ? .hot : tab == .overview ? .warm : .cool
             save(DashboardView(), CGSize(width: 1080, height: height), heat, true, folder.appending(path: "dashboard-\(tab.rawValue).png"))
         }
