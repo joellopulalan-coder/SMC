@@ -81,6 +81,7 @@ The app writes it atomically (write to a temporary file, then rename), so the da
 | `StressTest.swift` | CPU and GPU load, scores, results |
 | `Theme.swift`, `NowCard.swift` | The look: heat colors, glass, cards, buttons, bars; and the main card |
 | `DashboardView.swift`, `*Tab.swift` | The dashboard window and its five tabs |
+| `HistoryChart.swift` | The lines over the last minutes |
 | `DashboardWindow.swift` | Tracks whether the dashboard is really visible |
 | `MenuBarView.swift` | The menu bar panel |
 | `Localization.swift` | `tr()`, the single entry point for translated strings |
@@ -93,7 +94,7 @@ The app writes it atomically (write to a temporary file, then rename), so the da
 
 One idea carries the design: the main card (`NowCard`) is colored by how hot the chip is, in three steps with 3 °C of slack so it doesn't flicker around a limit (`Heat`). Only that card and the tab bar are glass; everything else is a flat fill, because every glass surface costs GPU time. The glass needs macOS 26 (and its SDK), so `View.glass` falls back to a material. The tint is a fill under the glass: macOS drops `Glass.tint` in windows that aren't active.
 
-The wave in the fan bar stands still on purpose. A moving one would make macOS redraw the window at the display's refresh rate.
+The wave in the fan bar stands still on purpose. A moving one would make macOS redraw the window at the display's refresh rate. For the same reason nothing animates between two readings; only a click does. `HistoryChart` draws the time charts in one `Canvas`, because Swift Charts took most of the dashboard's CPU time.
 
 `Scripts/render.sh [folder] [language]` draws every screen with made-up readings (compiled with `-DRENDER`), without opening a window. Glass can't be drawn off screen, so it shows the material instead. The README images come from it.
 

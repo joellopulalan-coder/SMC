@@ -58,7 +58,7 @@ struct DashboardView: View {
                     }
                 }
                 // On a large display the content stays readable instead of stretching along.
-                .frame(maxWidth: 1080)
+                .frame(maxWidth: 1280)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 20)
                 .padding(.top, Self.barHeight)

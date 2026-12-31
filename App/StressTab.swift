@@ -31,7 +31,7 @@ struct StressTab: View {
                 Spacer()
                 if stress.running {
                     Button { stress.stop() } label: { Label(tr("Stop"), systemImage: "stop.fill") }
-                        .buttonStyle(PillButtonStyle(tint: Heat.hot.tint, prominent: true))
+                        .buttonStyle(PillButtonStyle(tint: Color(hex: 0xC81E1E), prominent: true))
                 } else {
                     Button { stress.start(monitor: monitor, profile: settings.profile.title) } label: {
                         Label(tr("Start test"), systemImage: "play.fill")

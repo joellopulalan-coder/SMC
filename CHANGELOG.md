@@ -10,6 +10,11 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 - The dashboard has five tabs instead of one long page: Overview, Activity, Fans, Test and Settings. The content keeps a readable width on large displays and uses two columns when there is room.
 - The fan profiles are one click away on the main card, in the menu bar panel and in the dashboard.
 - Longer explanations moved behind small info marks.
+- Lighter: the time charts are drawn in one go instead of with Swift Charts, and nothing animates between two readings. With the dashboard open the app uses about 55 MB instead of 200 MB.
+
+### Fixed
+
+- The load chart no longer starts with a false jump from 0%.
 
 ### Added
 

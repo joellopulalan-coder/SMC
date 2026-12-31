@@ -75,7 +75,7 @@ It was born out of a simple question — *"why pay $10 for a fan app when we can
 - Results table with **thermal throttling**: how much lower the score was at the end than at the start. Run the same test with different profiles to see what your fan settings are worth.
 
 **Built to stay out of the way**
-- About **1% CPU and 50 MB** while running in the menu bar; the background service uses **~0.2% CPU and under 2 MB**. See [Resource usage](#resource-usage).
+- About **1% CPU and 40 MB** while running in the menu bar; the background service uses **~0.2% CPU and under 2 MB**. See [Resource usage](#resource-usage).
 - Available in **English and Dutch**, following your macOS language.
 - A command-line tool (`smcfan`) for status, scripting and hardware reports.
 
@@ -267,8 +267,8 @@ Measured on a 14" M5 Max running macOS 27, with two displays:
 
 | | CPU | Memory |
 |---|---|---|
-| App, menu bar only | ~0.9% | ~50 MB |
-| App, dashboard open | ~2–3% | ~200 MB |
+| App, menu bar only (all readouts and both sparklines on) | ~0.8% | ~40 MB |
+| App, dashboard open | ~2.5% | ~55 MB |
 | Background service | ~0.2% | < 2 MB |
 
 How it stays light: the dashboard draws nothing while it's closed or fully covered; sensors are read every 5 s when only the menu bar is visible (2 s with the dashboard open); the menu bar item only redraws when its text actually changes; SMC key metadata is cached; and Metal is only loaded while a GPU test runs.

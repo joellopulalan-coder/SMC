@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 struct OverviewTab: View {
@@ -20,7 +19,7 @@ struct OverviewTab: View {
     }
 }
 
-// MARK: Charts
+// MARK: Panels with a chart
 
 /// Names a line in a chart, with its current value.
 struct ChartKey: View {
@@ -40,62 +39,24 @@ struct ChartKey: View {
     }
 }
 
-extension View {
-    /// Hardly visible grid lines and a few times below, so the line itself stands out.
-    func quietAxes(_ values: [Double], unit: String) -> some View {
-        chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.hour().minute())
-            }
-        }
-        .chartYAxis {
-            AxisMarks(values: values) { value in
-                AxisGridLine().foregroundStyle(.primary.opacity(0.08))
-                AxisValueLabel { Text(verbatim: "\(Int(value.as(Double.self) ?? 0))\(unit)") }
-            }
-        }
-        .chartLegend(.hidden)
-    }
-}
-
-private let line = StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
-
-private func fade(_ color: Color) -> LinearGradient {
-    LinearGradient(colors: [color.opacity(0.35), color.opacity(0)], startPoint: .top, endPoint: .bottom)
-}
-
 private struct TemperaturePanel: View {
     @EnvironmentObject private var monitor: SensorMonitor
     @EnvironmentObject private var settings: SettingsStore
 
     var body: some View {
         Panel(tr("Temperature")) {
+            if let t = settings.activeTakeover {
+                Text(tr("takeover %@", "\(Int(t)) °C")).font(.subheadline).foregroundStyle(.secondary)
+            }
             ChartKey(title: "CPU", color: .orange, value: "\(Int(monitor.cpuMax.rounded()))°")
                 .help(tr("average %@", "\(Int(monitor.cpuAvg)) °C"))
             ChartKey(title: "GPU", color: .purple, value: "\(Int(monitor.gpuMax.rounded()))°")
                 .help(tr("average %@", "\(Int(monitor.gpuAvg)) °C"))
         } content: {
-            Chart {
-                ForEach(monitor.history) { s in
-                    LineMark(x: .value("Time", s.date), y: .value("°C", s.cpu), series: .value("Sensor", "CPU"))
-                        .foregroundStyle(.orange)
-                    LineMark(x: .value("Time", s.date), y: .value("°C", s.gpu), series: .value("Sensor", "GPU"))
-                        .foregroundStyle(.purple)
-                }
-                .lineStyle(line)
-                .interpolationMethod(.monotone)
-                if let t = settings.activeTakeover {
-                    RuleMark(y: .value("Takeover", t))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 4]))
-                        .foregroundStyle(.secondary)
-                        .annotation(position: .top, alignment: .leading, spacing: 2) {
-                            Text(tr("takeover %@", "\(Int(t)) °C")).font(.caption2).foregroundStyle(.secondary)
-                        }
-                }
-            }
-            .chartYScale(domain: 30...105)
-            .quietAxes([40, 60, 80, 100], unit: "°")
-            .frame(height: 194)
+            HistoryChart(dates: monitor.history.map(\.date),
+                         series: [.init(color: .orange, values: monitor.history.map(\.cpu)),
+                                  .init(color: .purple, values: monitor.history.map(\.gpu))],
+                         range: 30...105, marks: [40, 60, 80, 100], unit: "°", limit: settings.activeTakeover, height: 194)
         }
     }
 }
@@ -111,15 +72,9 @@ struct FanPanel: View {
                 ChartKey(title: tr("Fan %@", "\(fan.id + 1)"), color: .blue, value: "\(Int(fan.rpm))")
             }
         } content: {
-            Chart(monitor.history) { s in
-                AreaMark(x: .value("Time", s.date), y: .value("rpm", s.rpm)).foregroundStyle(fade(.blue))
-                    .interpolationMethod(.monotone)
-                LineMark(x: .value("Time", s.date), y: .value("rpm", s.rpm)).foregroundStyle(.blue)
-                    .lineStyle(line).interpolationMethod(.monotone)
-            }
-            .chartYScale(domain: 0...top)
-            .quietAxes([0, 2000, 4000, 6000], unit: "")
-            .frame(height: height)
+            HistoryChart(dates: monitor.history.map(\.date),
+                         series: [.init(color: .blue, values: monitor.history.map(\.rpm), isFilled: true)],
+                         range: 0...top, marks: [0, 2000, 4000, 6000], height: height)
         }
     }
 }
@@ -145,26 +100,11 @@ private struct LoadPanel: View {
     }
 
     private func chart(_ topology: CPUTopology) -> some View {
-        Chart {
-            ForEach(monitor.history) { s in
-                ForEach(topology.types) { type in
-                    if s.typeLoads.indices.contains(type.id) {
-                        LineMark(x: .value("Time", s.date), y: .value("%", s.typeLoads[type.id] * 100),
-                                 series: .value("Type", type.systemName))
-                            .foregroundStyle(type.color)
-                    }
-                }
-                if let gpu = s.gpuLoad {
-                    LineMark(x: .value("Time", s.date), y: .value("%", gpu * 100), series: .value("Type", "GPU"))
-                        .foregroundStyle(.purple)
-                }
-            }
-            .lineStyle(line)
-            .interpolationMethod(.monotone)
-        }
-        .chartYScale(domain: 0...100)
-        .quietAxes([0, 50, 100], unit: "%")
-        .frame(height: 100)
+        HistoryChart(dates: monitor.history.map(\.date),
+                     series: topology.types.map { type in
+                         .init(color: type.color, values: monitor.history.map { ($0.typeLoads.indices.contains(type.id) ? $0.typeLoads[type.id] : 0) * 100 })
+                     } + [.init(color: .purple, values: monitor.history.map { ($0.gpuLoad ?? 0) * 100 })],
+                     range: 0...100, marks: [0, 50, 100], unit: "%", height: 100)
     }
 
     private func summary(_ t: CPUTopology) -> String {
@@ -264,15 +204,9 @@ private struct PowerPanel: View {
                          detail: p.adapterWatts.map { tr("%@ adapter", "\($0) W") } ?? tr("not connected"))
                 StatTile(title: tr("Battery"), value: p.batteryPercent.map { "\($0)" } ?? "–", unit: "%", detail: batteryDetail(p))
             }
-            Chart(monitor.history) { s in
-                AreaMark(x: .value("Time", s.date), y: .value("W", s.power)).foregroundStyle(fade(.yellow))
-                    .interpolationMethod(.monotone)
-                LineMark(x: .value("Time", s.date), y: .value("W", s.power)).foregroundStyle(.yellow)
-                    .lineStyle(line).interpolationMethod(.monotone)
-            }
-            .chartYScale(domain: 0...max(monitor.history.map(\.power).max() ?? 0, 40) * 1.1)
-            .quietAxes([0, 25, 50, 100, 150], unit: " W")
-            .frame(height: 127)
+            HistoryChart(dates: monitor.history.map(\.date),
+                         series: [.init(color: .yellow, values: monitor.history.map(\.power), isFilled: true)],
+                         range: 0...max(monitor.history.map(\.power).max() ?? 0, 40) * 1.1, marks: [0, 25, 50, 100, 150], unit: " W", height: 127)
         }
     }
 

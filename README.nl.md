@@ -51,7 +51,7 @@ Het begon met een simpele vraag — *"waarom $10 betalen voor een fan-app als we
 - Resultatentabel met **thermal throttling**: hoeveel lager de score aan het eind was. Draai dezelfde test met verschillende profielen om te zien wat je fan-instellingen waard zijn.
 
 **Licht en onopvallend**
-- Ongeveer **1% CPU en 50 MB** in de menubalk; de achtergronddienst gebruikt **~0,2% CPU en minder dan 2 MB**.
+- Ongeveer **1% CPU en 40 MB** in de menubalk; de achtergronddienst gebruikt **~0,2% CPU en minder dan 2 MB**.
 - In het **Engels en Nederlands**, volgens de taal van macOS.
 - Een command-line tool (`smcfan`) voor status, scripts en hardware-rapporten.
 

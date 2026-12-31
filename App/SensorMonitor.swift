@@ -257,6 +257,8 @@ final class SensorMonitor: ObservableObject {
                 snap.heat = self.current.heat.next(at: max(cpu.max, gpu.max))
                 self.current = snap
                 self.seq += 1
+                // Load is a difference between two readings, so the first one would draw a false jump from 0.
+                if self.seq == 1 { return }
                 self.history.append(Sample(id: self.seq, date: Date(), cpu: cpu.max, gpu: gpu.max,
                                            rpm: self.averageRPM, power: snap.power.system ?? 0,
                                            typeLoads: self.topology.types.map(self.load(of:)),

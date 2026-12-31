@@ -14,13 +14,14 @@ enum Heat: Equatable {
         }
     }
 
-    /// Dark enough for white text (at least 4.5:1).
-    var tint: Color {
-        switch self {
-        case .cool: Color(hex: 0x0A5BC4)
-        case .warm: Color(hex: 0xAD5200)
-        case .hot: Color(hex: 0xBE2A20)
+    /// Both ends are dark enough for white text (at least 4.5:1), and none of them turns brown under glass.
+    var tint: LinearGradient {
+        let colors = switch self {
+        case .cool: [Color(hex: 0x0A5BC4), Color(hex: 0x4A3BC8)]
+        case .warm: [Color(hex: 0xC2410C), Color(hex: 0xB82A5C)]
+        case .hot: [Color(hex: 0xC81E1E), Color(hex: 0x8E1246)]
         }
+        return LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     /// The "cover" on the main card.
@@ -69,8 +70,8 @@ extension View {
     /// Liquid Glass from macOS 26, a material before that. The tint is a fill under the glass,
     /// because macOS drops `Glass.tint` in windows that aren't active.
     @ViewBuilder
-    func glass<S: Shape>(_ tint: Color? = nil, in shape: S) -> some View {
-        let tinted = background { if let tint { shape.fill(tint.opacity(0.88)) } }
+    func glass<S: Shape>(_ tint: LinearGradient? = nil, in shape: S) -> some View {
+        let tinted = background { if let tint { shape.fill(tint) } }
         #if compiler(>=6.2) && !RENDER
         if #available(macOS 26, *) {
             tinted.glassEffect(.regular, in: shape)
@@ -116,7 +117,7 @@ struct PillButtonStyle: ButtonStyle {
         }
 
         private var fill: Color {
-            if style.prominent { return (style.tint ?? Heat.cool.tint).opacity(configuration.isPressed ? 0.75 : hover.isOn ? 0.9 : 1) }
+            if style.prominent { return (style.tint ?? Color(hex: 0x0A5BC4)).opacity(configuration.isPressed ? 0.75 : hover.isOn ? 0.9 : 1) }
             return .primary.opacity(configuration.isPressed ? 0.2 : hover.isOn ? 0.15 : 0.1)
         }
     }
@@ -165,13 +166,13 @@ struct PillPicker<Value: Hashable>: View {
 }
 
 /// A thin bar with a handle at the current value. The filled part can wave, higher as `wave` goes to 1.
-/// The wave stands still: a moving one would make macOS redraw the window 120 times a second.
+/// It never moves by itself, not even between two readings: that would make macOS redraw the window
+/// 120 times a second, also for the closed menu bar panel.
 struct LevelBar: View {
     let fraction: Double
     var color: Color = .primary
     var wave: Double = 0
     var hasHandle = true
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let value = min(max(fraction, 0), 1)
@@ -191,8 +192,6 @@ struct LevelBar: View {
                 }
             }
             .frame(maxHeight: .infinity)
-            .animation(reduceMotion ? nil : Look.motion, value: value)
-            .animation(reduceMotion ? nil : Look.motion, value: wave)
         }
         .frame(height: hasHandle ? 20 : 6)
         .accessibilityHidden(true)
@@ -202,10 +201,6 @@ struct LevelBar: View {
 private struct WaveLine: Shape {
     var length: CGFloat
     var height: Double
-    var animatableData: AnimatablePair<CGFloat, Double> {
-        get { AnimatablePair(length, height) }
-        set { (length, height) = (newValue.first, newValue.second) }
-    }
 
     func path(in rect: CGRect) -> Path {
         Path { path in

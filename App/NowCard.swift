@@ -18,14 +18,13 @@ struct NowCard: View {
                 cover
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stress.running ? tr("Stress test %@", stress.mode.title) : monitor.heat.title).font(.headline)
-                    Text(subtitle).font(.subheadline).foregroundStyle(.primary.opacity(0.8))
+                    Text(subtitle).font(.subheadline).foregroundStyle(.white.opacity(0.9))
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: monitor.ready ? "\(Int(monitor.hottest.rounded()))°" : "–")
                     .font(.system(size: large ? 40 : 32, weight: .semibold))
                     .monospacedDigit()
-                    .contentTransition(.numericText())
                     .padding(.trailing, 6)
                     .accessibilityLabel(tr("Hottest sensor"))
                     .accessibilityValue("\(Int(monitor.hottest.rounded())) °C")
@@ -34,6 +33,7 @@ struct NowCard: View {
             ProfileButtons(showsAllNames: large)
         }
         .padding(padding)
+        .foregroundStyle(.white) // not .primary: under glass that lets the background shine through
         .glass(monitor.heat.tint, in: Look.shape(radius))
         .environment(\.colorScheme, .dark)
         .animation(Look.motion, value: monitor.heat)
@@ -62,7 +62,7 @@ struct NowCard: View {
         let top = monitor.fans.map(\.maxRPM).max() ?? 0
         let speed = top > 0 ? monitor.averageRPM / top : 0
         return VStack(spacing: 2) {
-            LevelBar(fraction: speed, wave: speed > 0 ? 0.35 + 0.65 * speed : 0)
+            LevelBar(fraction: speed, color: .white, wave: speed > 0 ? 0.35 + 0.65 * speed : 0)
             HStack {
                 Text(verbatim: monitor.averageRPM > 0 ? formatRPM(monitor.averageRPM) : tr("fans off"))
                 Spacer()
@@ -74,7 +74,7 @@ struct NowCard: View {
                 Text(verbatim: formatRPM(top))
             }
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.primary.opacity(0.8))
+            .foregroundStyle(.white.opacity(0.9))
         }
         .padding(.horizontal, 4)
     }
@@ -100,7 +100,7 @@ struct ProfileButtons: View {
                     .padding(.horizontal, showsName ? 8 : 0)
                     .frame(minWidth: 36, maxWidth: showsName ? .infinity : 36)
                     .frame(height: 36)
-                    .background(.primary.opacity(isChosen ? 0.24 : 0.1), in: .rect(cornerRadius: isChosen ? 12 : 18, style: .continuous))
+                    .background(.white.opacity(isChosen ? 0.3 : 0.12), in: .rect(cornerRadius: isChosen ? 12 : 18, style: .continuous))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
