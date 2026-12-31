@@ -4,6 +4,8 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-31
+
 ### Added
 
 - German, French and Spanish translations. They haven't been checked by native speakers yet; corrections are welcome.
@@ -17,10 +19,6 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 - Orange and red figures are darker in light mode, so they are easier to read.
 - VoiceOver names the point and the unit of each curve slider and moves it one step at a time, and skips the separate core bars.
 
-### Security
-
-- The install script no longer writes a file in the settings folder of the user. The service uses its built-in default until the app saves a profile.
-
 ### Fixed
 
 - Stress test results say **macOS** when the service wasn't running, instead of the chosen profile.
@@ -28,12 +26,15 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 - **Activity** also shows programs that start many short processes, such as a compiler.
 - When a profile can't be saved, the message appears below the profile buttons and says what to do.
 - The installed service no longer keeps the "downloaded" mark, with which macOS may refuse to start it.
-
 - M3 and M4 Macs, based on reports from other projects and **not tested on such a Mac yet**:
   - The app no longer says SMC Fan controls the fans while macOS does (mode 3), and the service no longer reports a failure when it hands them back.
   - After sleep, the service unlocks the fans again. If the Mac keeps refusing, it leaves them to macOS and tries again a minute later.
 - If the Mac accepts manual mode but keeps refusing the speed, the service gives that fan back to macOS instead of leaving it at its old speed.
 - CPU and GPU sensors of cores that were asleep when the app or service started are no longer ignored. On some Macs the service could react to heat too late because of that.
+
+### Security
+
+- The install script no longer writes a file in the settings folder of the user. The service uses its built-in default until the app saves a profile.
 
 ## [1.4.0] - 2026-12-31
 
@@ -121,7 +122,8 @@ The first public release.
 
 - About 1% CPU and 50 MB with only the menu bar visible; the background service uses about 0.2% CPU and under 2 MB.
 
-[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.1.0...v1.2.0
