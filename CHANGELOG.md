@@ -8,6 +8,10 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 - German, French and Spanish translations. They haven't been checked by native speakers yet; corrections are welcome.
 
+### Changed
+
+- On a Mac without fans, such as the MacBook Air, the app now leaves out the profiles, the Fans tab and the request to install the service. What remains is watching temperature, load, power and activity, and the stress test.
+
 ### Fixed
 
 - M3 and M4 Macs, based on reports from other projects and **not tested on such a Mac yet**:

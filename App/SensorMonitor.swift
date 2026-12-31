@@ -153,6 +153,8 @@ final class SensorMonitor: ObservableObject {
 
     // One published value per reading, so views redraw only once per round.
     @Published private(set) var ready = false
+    /// A Mac without fans, like the MacBook Air: there is nothing to control, only to watch.
+    @Published private(set) var fanless = false
     @Published private(set) var current = Snapshot()
     @Published private(set) var history: [Sample] = []
     @Published private(set) var topology = CPUTopology(chip: "", types: [], gpuCores: nil)
@@ -202,6 +204,7 @@ final class SensorMonitor: ObservableObject {
                 self.reader = reader
                 self.battery = battery
                 self.topology = topology
+                self.fanless = reader.available && reader.fanCount == 0
                 self.ready = reader.available
                 self.poll()
                 self.schedule()
@@ -276,7 +279,7 @@ final class SensorMonitor: ObservableObject {
 extension SensorMonitor {
     /// Made-up readings for Scripts/render.sh.
     func show(_ snapshot: Snapshot, history: [Sample], topology: CPUTopology) {
-        (ready, current, self.history, self.topology) = (true, snapshot, history, topology)
+        (ready, fanless, current, self.history, self.topology) = (true, snapshot.fans.isEmpty, snapshot, history, topology)
     }
 }
 #endif

@@ -24,7 +24,7 @@ struct MenuBarView: View {
             CoreStrip(topology: monitor.topology, loads: monitor.coreLoads).card(padding: 12, radius: Self.radius)
             PowerRows(power: monitor.power).card(padding: 12, radius: Self.radius)
 
-            if helper.state != .running {
+            if helper.state != .running, !monitor.fanless {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     Text(helper.state == .notInstalled
@@ -44,7 +44,7 @@ struct MenuBarView: View {
                     Text(tr("Open dashboard")).frame(maxWidth: .infinity)
                 }
                 Button(tr("Quit")) { NSApp.terminate(nil) }
-                    .help(tr("Quits the app. The background service keeps controlling the fans."))
+                    .help(monitor.fanless ? "" : tr("Quits the app. The background service keeps controlling the fans."))
             }
             .buttonStyle(PillButtonStyle())
             .padding(.top, 2)

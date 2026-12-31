@@ -11,7 +11,7 @@ struct OverviewTab: View {
         }
         Columns(isWide: isWide) {
             LoadPanel()
-            FanPanel()
+            if !monitor.fanless { FanPanel() }
         } right: {
             TemperaturePanel()
             PowerPanel()
@@ -43,9 +43,11 @@ private struct TemperaturePanel: View {
     @EnvironmentObject private var monitor: SensorMonitor
     @EnvironmentObject private var settings: SettingsStore
 
+    private var takeover: Double? { monitor.fanless ? nil : settings.activeTakeover }
+
     var body: some View {
         Panel(tr("Temperature")) {
-            if let t = settings.activeTakeover {
+            if let t = takeover {
                 Text(tr("takeover %@", "\(Int(t)) °C")).font(.subheadline).foregroundStyle(.secondary)
             }
             ChartKey(title: "CPU", color: .orange, value: "\(Int(monitor.cpuMax.rounded()))°")
@@ -56,7 +58,7 @@ private struct TemperaturePanel: View {
             HistoryChart(dates: monitor.history.map(\.date),
                          series: [.init(color: .orange, values: monitor.history.map(\.cpu)),
                                   .init(color: .purple, values: monitor.history.map(\.gpu))],
-                         range: 30...105, marks: [40, 60, 80, 100], unit: "°", limit: settings.activeTakeover, height: 194)
+                         range: 30...105, marks: [40, 60, 80, 100], unit: "°", limit: takeover, height: 194)
         }
     }
 }

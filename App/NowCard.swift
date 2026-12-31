@@ -30,7 +30,7 @@ struct NowCard: View {
                     .accessibilityValue("\(Int(monitor.hottest.rounded())) °C")
             }
             if !monitor.fans.isEmpty { fans }
-            ProfileButtons(showsAllNames: large)
+            if !monitor.fanless { ProfileButtons(showsAllNames: large) }
         }
         .padding(padding)
         .foregroundStyle(.white) // not .primary: under glass that lets the background shine through
@@ -40,6 +40,7 @@ struct NowCard: View {
     }
 
     private var subtitle: String {
+        if monitor.fanless { return tr("This Mac has no fans") }
         let percent = monitor.fans.first { $0.manual }.map { Int($0.fraction * 100) }
         return settings.profile.title + " · " + (percent.map { "SMC Fan \($0)%" } ?? tr("macOS in control"))
     }
@@ -48,7 +49,7 @@ struct NowCard: View {
         Look.shape(radius - padding)
             .fill(LinearGradient(colors: monitor.heat.cover, startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay {
-                Image(systemName: stress.running ? "flame.fill" : "fan.fill")
+                Image(systemName: stress.running ? "flame.fill" : monitor.fanless ? "thermometer.medium" : "fan.fill")
                     .font(.system(size: large ? 32 : 28))
                     .foregroundStyle(.white)
                     .contentTransition(.symbolEffect(.replace))

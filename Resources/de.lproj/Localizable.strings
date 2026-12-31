@@ -79,6 +79,7 @@
 "Menu bar" = "Menüleiste";
 "average %@" = "Durchschnitt %@";
 "macOS in control" = "macOS steuert";
+"This Mac has no fans" = "Dieser Mac hat keine Lüfter";
 "takeover %@" = "Übernahme ab %@";
 "total power draw" = "Gesamtverbrauch";
 "%@ adapter" = "Netzteil %@";
@@ -92,6 +93,7 @@
 "10 min" = "10 Min.";
 "Until stopped" = "Unbegrenzt";
 "CPU + GPU" = "CPU + GPU";
+"Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat." = "Lastet CPU und/oder GPU voll aus und misst, wie viel Leistung dein Mac durch Hitze verliert.";
 "Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat. Run the same test with different fan profiles to compare them." = "Lastet CPU und/oder GPU voll aus und misst, wie viel Leistung dein Mac durch Hitze verliert. Führe denselben Test mit verschiedenen Lüfterprofilen aus, um sie zu vergleichen.";
 "Duration" = "Dauer";
 "Start test" = "Test starten";

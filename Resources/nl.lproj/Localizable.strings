@@ -79,6 +79,7 @@
 "Menu bar" = "Menubalk";
 "average %@" = "gemiddeld %@";
 "macOS in control" = "macOS regelt";
+"This Mac has no fans" = "Deze Mac heeft geen fans";
 "takeover %@" = "overname %@";
 "total power draw" = "totaal verbruik";
 "%@ adapter" = "%@-adapter";
@@ -92,6 +93,7 @@
 "10 min" = "10 min";
 "Until stopped" = "Tot ik stop";
 "CPU + GPU" = "CPU + GPU";
+"Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat." = "Belast CPU en/of GPU volledig en meet hoeveel prestatie je Mac door hitte verliest.";
 "Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat. Run the same test with different fan profiles to compare them." = "Belast CPU en/of GPU volledig en meet hoeveel prestatie je Mac door hitte verliest. Draai dezelfde test met verschillende fanprofielen om ze te vergelijken.";
 "Duration" = "Duur";
 "Start test" = "Start test";

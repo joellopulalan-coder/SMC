@@ -32,6 +32,9 @@ struct DashboardView: View {
     /// (Not @State: that is a macro whose plugin the Command Line Tools don't ship.)
     @StateObject private var window = WindowState()
 
+    private var tabs: [DashboardTab] { DashboardTab.allCases.filter { $0 != .fans || !monitor.fanless } }
+    private var shownTab: DashboardTab { tabs.contains(tab) ? tab : .overview }
+
     private static let barHeight: CGFloat = 60
 
     var body: some View {
@@ -48,9 +51,9 @@ struct DashboardView: View {
             let isWide = geometry.size.width >= 940
             ScrollView {
                 VStack(spacing: Look.gap) {
-                    if helper.state != .running { ServiceBanner() }
-                    if tab != .settings { UpdateNotice() } // there it has its own card
-                    switch tab {
+                    if helper.state != .running, !monitor.fanless { ServiceBanner() }
+                    if shownTab != .settings { UpdateNotice() } // there it has its own card
+                    switch shownTab {
                     case .overview: OverviewTab(isWide: isWide)
                     case .activity: ActivityTab()
                     case .fans: FansTab(isWide: isWide)
@@ -65,15 +68,15 @@ struct DashboardView: View {
                 .padding(.top, Self.barHeight)
                 .frame(maxWidth: .infinity)
             }
-            .overlay(alignment: .top) { tabs.padding(.leading, isWide ? 0 : 60) } // clear of the window buttons
+            .overlay(alignment: .top) { tabBar.padding(.leading, isWide ? 0 : 60) } // clear of the window buttons
         }
         .ignoresSafeArea(.container, edges: .top)
     }
 
     /// Floats over the content, next to the window buttons.
-    private var tabs: some View {
-        PillPicker(label: tr("Section"), selection: $tab,
-                   options: DashboardTab.allCases.map { .init(value: $0, title: $0.title, symbol: $0.symbol) })
+    private var tabBar: some View {
+        PillPicker(label: tr("Section"), selection: Binding(get: { shownTab }, set: { tab = $0 }),
+                   options: tabs.map { .init(value: $0, title: $0.title, symbol: $0.symbol) })
             .frame(width: 560)
             .glass(in: .capsule)
             .padding(.top, 10)

@@ -79,6 +79,7 @@
 "Menu bar" = "Barre des menus";
 "average %@" = "moyenne %@";
 "macOS in control" = "géré par macOS";
+"This Mac has no fans" = "Ce Mac est sans ventilateur";
 "takeover %@" = "relais dès %@";
 "total power draw" = "consommation totale";
 "%@ adapter" = "adaptateur %@";
@@ -92,6 +93,7 @@
 "10 min" = "10 min";
 "Until stopped" = "Sans limite";
 "CPU + GPU" = "CPU + GPU";
+"Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat." = "Sollicite pleinement le CPU et/ou le GPU et mesure les performances que votre Mac perd à cause de la chaleur.";
 "Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat. Run the same test with different fan profiles to compare them." = "Sollicite pleinement le CPU et/ou le GPU et mesure les performances que votre Mac perd à cause de la chaleur. Lancez le même test avec différents profils de ventilation pour les comparer.";
 "Duration" = "Durée";
 "Start test" = "Lancer le test";

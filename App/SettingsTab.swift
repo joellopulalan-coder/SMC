@@ -34,6 +34,7 @@ private struct SettingRow: View {
 }
 
 private struct MenuBarSettings: View {
+    @EnvironmentObject private var monitor: SensorMonitor
     @AppStorage(MenuBarItem.storageKey) private var itemsRaw = MenuBarItem.defaultRaw
     @AppStorage(MenuBarItem.overdrawKey) private var overdrawWarning = true
 
@@ -41,7 +42,7 @@ private struct MenuBarSettings: View {
         Panel(tr("Menu bar")) {
             Text(tr("Choose what appears next to the icon in the menu bar.")).font(.subheadline).foregroundStyle(.secondary)
             VStack(spacing: 0) {
-                ForEach(MenuBarItem.allCases) { item in
+                ForEach(MenuBarItem.allCases.filter { !$0.needsFans || !monitor.fanless }) { item in
                     SettingRow(title: item.title, detail: item.example, isOn: binding(for: item))
                     Divider()
                 }
@@ -65,39 +66,53 @@ private struct MenuBarSettings: View {
 }
 
 private struct ServicePanel: View {
+    @EnvironmentObject private var monitor: SensorMonitor
     @EnvironmentObject private var helper: HelperManager
     @EnvironmentObject private var settings: SettingsStore
 
     var body: some View {
-        Panel(tr("Background service")) {
-            HStack(spacing: 8) {
-                ServiceDot(state: helper.state)
-                Text(helper.statusText).fontWeight(.semibold)
+        // Without fans the service has nothing to do; if it is there anyway, it can still be removed.
+        if monitor.fanless, helper.state == .notInstalled {
+            Panel("SMC Fan") { loginSetting }
+        } else {
+            Panel(tr("Background service")) {
+                service
+                Divider()
+                loginSetting
             }
-            Text(tr("The service runs as root in the background, also when this app is closed, and starts automatically at boot. When it stops or is removed, the fans go back to macOS."))
-                .font(.subheadline).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                switch helper.state {
-                case .notInstalled:
-                    Button(tr("Install"), action: install)
-                case .outdated:
-                    Button(tr("Update"), action: install)
-                    Button(tr("Remove")) { helper.uninstall() }
-                case .stopped, .running:
-                    Button(tr("Restart"), action: install)
-                    Button(tr("Remove")) { helper.uninstall() }
-                }
+        }
+    }
+
+    @ViewBuilder private var service: some View {
+        HStack(spacing: 8) {
+            ServiceDot(state: helper.state)
+            Text(helper.statusText).fontWeight(.semibold)
+        }
+        Text(tr("The service runs as root in the background, also when this app is closed, and starts automatically at boot. When it stops or is removed, the fans go back to macOS."))
+            .font(.subheadline).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 8) {
+            switch helper.state {
+            case .notInstalled:
+                Button(tr("Install"), action: install)
+            case .outdated:
+                Button(tr("Update"), action: install)
+                Button(tr("Remove")) { helper.uninstall() }
+            case .stopped, .running:
+                Button(tr("Restart"), action: install)
+                Button(tr("Remove")) { helper.uninstall() }
             }
-            .buttonStyle(PillButtonStyle())
-            Divider()
-            SettingRow(title: tr("Open SMC Fan at login"), isOn: Binding(
-                get: { helper.launchAtLogin },
-                set: { helper.setLaunchAtLogin($0) }
-            ))
-            if let error = helper.lastError {
-                Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(.red)
-            }
+        }
+        .buttonStyle(PillButtonStyle())
+    }
+
+    @ViewBuilder private var loginSetting: some View {
+        SettingRow(title: tr("Open SMC Fan at login"), isOn: Binding(
+            get: { helper.launchAtLogin },
+            set: { helper.setLaunchAtLogin($0) }
+        ))
+        if let error = helper.lastError {
+            Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(.red)
         }
     }
 
