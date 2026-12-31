@@ -112,7 +112,7 @@ private struct ServicePanel: View {
             set: { helper.setLaunchAtLogin($0) }
         ))
         if let error = helper.lastError {
-            Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(.red)
+            Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(Color.hotText)
         }
     }
 

@@ -155,6 +155,7 @@ private struct CoreTypeRow: View {
                     }
                 }
             }
+            .accessibilityHidden(true) // the line above has the average
         }
     }
 }
@@ -201,7 +202,7 @@ private struct PowerPanel: View {
         Panel(tr("Power")) {
             HStack(spacing: 8) {
                 StatTile(title: tr("System"), value: number(p.system), unit: "W", detail: tr("total power draw"),
-                         tint: monitor.overdraw == nil ? .primary : .orange)
+                         tint: monitor.overdraw == nil ? .primary : .warmText)
                 if p.hasBattery {
                     StatTile(title: tr("Adapter"), value: number(p.adapterIn), unit: "W",
                              detail: p.adapterWatts.map { tr("%@ adapter", "\($0) W") } ?? tr("not connected"))

@@ -13,7 +13,7 @@ enum Render {
         let folder = URL(fileURLWithPath: CommandLine.arguments[1])
         NSApplication.shared.setActivationPolicy(.prohibited) // never in front, not in the Dock
         for (name, heat) in [("cool", Heat.cool), ("warm", .warm), ("hot", .hot)] {
-            for dark in [true, false] where dark || heat == .cool {
+            for dark in [true, false] {
                 let suffix = dark ? "" : "-light"
                 save(MenuBarView(), CGSize(width: 340, height: 0), heat, dark, folder.appending(path: "menu-\(name)\(suffix).png"))
             }

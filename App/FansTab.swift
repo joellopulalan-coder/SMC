@@ -88,22 +88,32 @@ private struct CurveEditor: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Text(tr("Take over from")).frame(width: 110, alignment: .leading)
-                Slider(value: steps(of: 1, $curve.takeover), in: 45...85) { Text(tr("Take over from")) }.labelsHidden()
-                value("\(Int(curve.takeover)) °C")
+                slider(tr("Take over from"), $curve.takeover, 45...85, step: 1, unit: " °C")
             }
             Text(tr("back to macOS below %@", "\(Int(curve.release)) °C")).font(.caption).foregroundStyle(.secondary)
             Divider()
             ForEach($curve.points) { $point in
                 HStack(spacing: 12) {
-                    Text(tr("Point %@", "\(point.id + 1)")).frame(width: 60, alignment: .leading)
-                    Slider(value: steps(of: 1, $point.temp), in: 45...100) { Text(tr("Temperature")) }.labelsHidden()
-                    value("\(Int(point.temp)) °C")
-                    Slider(value: steps(of: 5, $point.pct), in: 0...100) { Text(tr("Fan speed")) }.labelsHidden()
-                    value("\(Int(point.pct))%")
+                    let name = tr("Point %@", "\(point.id + 1)")
+                    Text(name).frame(width: 60, alignment: .leading)
+                    slider(name + ", " + tr("Temperature"), $point.temp, 45...100, step: 1, unit: " °C")
+                    slider(name + ", " + tr("Fan speed"), $point.pct, 0...100, step: 5, unit: "%")
                 }
             }
         }
         .font(.callout)
+    }
+
+    @ViewBuilder private func slider(_ label: String, _ value: Binding<Double>, _ range: ClosedRange<Double>,
+                                     step: Double, unit: String) -> some View {
+        let text = "\(Int(value.wrappedValue))\(unit)"
+        Slider(value: steps(of: step, value), in: range) { Text(label) }.labelsHidden()
+            .accessibilityValue(text)
+            .accessibilityAdjustableAction { direction in // one step at a time; by itself a slider moves by a tenth
+                let new = value.wrappedValue + (direction == .increment ? step : -step)
+                if range.contains(new) { value.wrappedValue = new }
+            }
+        Text(verbatim: text).monospacedDigit().frame(width: 50, alignment: .trailing).accessibilityHidden(true)
     }
 
     /// Rounds without the tick marks of a stepped slider, and saves only real changes.
@@ -115,9 +125,5 @@ private struct CurveEditor: View {
                 if rounded != binding.wrappedValue { binding.wrappedValue = rounded }
             }
         )
-    }
-
-    private func value(_ text: String) -> some View {
-        Text(verbatim: text).monospacedDigit().frame(width: 50, alignment: .trailing)
     }
 }
