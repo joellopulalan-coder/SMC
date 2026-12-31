@@ -106,7 +106,8 @@ final class ProcessSampler {
             identity = Identity(name: processName.isEmpty ? "pid \(pid)" : processName,
                                 group: path.isEmpty ? "pid:\(pid)" : "exe:" + path, bundlePath: nil)
         }
-        identities[pid] = (start, identity)
+        // Not on first sight: a process that just started may still turn into another program (exec).
+        if previous[pid] != nil { identities[pid] = (start, identity) }
         return identity
     }
 
