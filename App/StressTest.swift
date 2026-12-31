@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Metal
 
 /// GPU load: a Metal compute kernel with long FMA chains, always two command buffers in flight.
@@ -153,6 +153,7 @@ final class StressTest: ObservableObject {
     private var profileTitle = ""
     private var gpu: GPUStress?
     private var timer: Timer?
+    private var activity: NSObjectProtocol?
     private var ticks: [Tick] = []
     private var lastCPUBlocks: UInt64 = 0
     private var lastGPUDispatches: UInt64 = 0
@@ -163,6 +164,9 @@ final class StressTest: ObservableObject {
            let saved = try? JSONDecoder().decode([StressResult].self, from: data) {
             results = saved
         }
+        // Otherwise the load would resume by itself after waking, with the time asleep in the scores.
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil,
+                                                          queue: .main) { [weak self] _ in self?.stop() }
     }
 
     var remaining: Int? {
@@ -191,6 +195,11 @@ final class StressTest: ObservableObject {
         }
         running = true
         monitor.stressRunning = true
+        // Keep the Mac awake for a test with an end. One without may stop when the Mac goes to sleep,
+        // so a forgotten test doesn't drain the battery.
+        if duration != .untilStopped {
+            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Stress test")
+        }
 
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(timer, forMode: .common)
@@ -201,6 +210,8 @@ final class StressTest: ObservableObject {
         guard running else { return }
         timer?.invalidate()
         timer = nil
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
         stress_cpu_stop()
         gpu?.stop()
         gpu = nil // free buffer and pipeline; the app should stay light between tests

@@ -202,9 +202,11 @@ private struct PowerPanel: View {
             HStack(spacing: 8) {
                 StatTile(title: tr("System"), value: number(p.system), unit: "W", detail: tr("total power draw"),
                          tint: monitor.overdraw == nil ? .primary : .orange)
-                StatTile(title: tr("Adapter"), value: number(p.adapterIn), unit: "W",
-                         detail: p.adapterWatts.map { tr("%@ adapter", "\($0) W") } ?? tr("not connected"))
-                StatTile(title: tr("Battery"), value: p.batteryPercent.map { "\($0)" } ?? "–", unit: "%", detail: batteryDetail(p))
+                if p.hasBattery {
+                    StatTile(title: tr("Adapter"), value: number(p.adapterIn), unit: "W",
+                             detail: p.adapterWatts.map { tr("%@ adapter", "\($0) W") } ?? tr("not connected"))
+                    StatTile(title: tr("Battery"), value: p.batteryPercent.map { "\($0)" } ?? "–", unit: "%", detail: batteryDetail(p))
+                }
             }
             HistoryChart(dates: monitor.history.map(\.date),
                          series: [.init(color: .yellow, values: monitor.history.map(\.power), isFilled: true)],

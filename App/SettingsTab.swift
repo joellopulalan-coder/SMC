@@ -111,7 +111,7 @@ private struct ServicePanel: View {
             get: { helper.launchAtLogin },
             set: { helper.setLaunchAtLogin($0) }
         ))
-        if let error = helper.lastError {
+        ForEach([helper.lastError, helper.loginError].compactMap { $0 }, id: \.self) { error in
             Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(.red)
         }
     }

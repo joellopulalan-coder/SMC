@@ -39,7 +39,7 @@
 "Steps in at 55 °C and cools aggressively. Less throttling, more noise." = "Greift schon bei 55 °C ein und kühlt kräftig. Weniger Drosselung, dafür lauter.";
 "Both fans at maximum speed, all the time." = "Beide Lüfter dauerhaft mit maximaler Drehzahl.";
 "Your own takeover threshold and curve." = "Eigene Übernahmetemperatur und Lüfterkurve.";
-"Couldn't save the profile. Is the background service installed?" = "Das Profil konnte nicht gesichert werden. Ist der Hintergrunddienst installiert?";
+"Couldn't save the profile. Restart the background service under Settings." = "Das Profil konnte nicht gesichert werden. Starte den Hintergrunddienst in den Einstellungen neu.";
 
 /* Background service */
 "Background service not installed" = "Hintergrunddienst nicht installiert";

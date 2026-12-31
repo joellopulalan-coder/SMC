@@ -38,6 +38,7 @@ final class ProcessSampler {
         let elapsed = Double(now &- lastTime)
         // After a long pause (dashboard closed) start over instead of averaging over minutes.
         let firstRun = lastTime == 0 || elapsed > 15e9
+        let previousTime = lastTime
         lastTime = now
         let gpuActive = activeGPUClients()
 
@@ -53,7 +54,11 @@ final class ProcessSampler {
             guard ok == 0 else { continue }
             let cpuNs = (info.ri_user_time + info.ri_system_time) * timebase.numer / timebase.denom
             current[pid] = Previous(cpuNs: cpuNs, energyNj: info.ri_energy_nj)
-            guard !firstRun, let old = previous[pid], cpuNs >= old.cpuNs else { continue }
+            // A process that started since the previous sample used all its time in between. Without
+            // this, short ones such as compiler jobs would never show up.
+            let isNew = info.ri_proc_start_abstime * timebase.numer / timebase.denom >= previousTime
+            guard !firstRun, let old = previous[pid] ?? (isNew ? Previous(cpuNs: 0, energyNj: 0) : nil),
+                  cpuNs >= old.cpuNs else { continue }
 
             let cpu = Double(cpuNs - old.cpuNs) / elapsed * 100
             let watts = Double(info.ri_energy_nj &- old.energyNj) / elapsed
@@ -101,7 +106,8 @@ final class ProcessSampler {
             identity = Identity(name: processName.isEmpty ? "pid \(pid)" : processName,
                                 group: path.isEmpty ? "pid:\(pid)" : "exe:" + path, bundlePath: nil)
         }
-        identities[pid] = (start, identity)
+        // Not on first sight: a process that just started may still turn into another program (exec).
+        if previous[pid] != nil { identities[pid] = (start, identity) }
         return identity
     }
 

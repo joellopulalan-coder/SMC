@@ -134,7 +134,9 @@ private struct PowerRows: View {
                     [power.adapterIn.map(formatWatts), power.adapterWatts.map { tr("max %@", "\($0) W") }]
                         .compactMap { $0 }.joined(separator: " · "))
             }
-            row(power.charging ? "battery.100percent.bolt" : "battery.75percent", tr("Battery"), batteryText)
+            if power.hasBattery {
+                row(power.charging ? "battery.100percent.bolt" : "battery.75percent", tr("Battery"), batteryText)
+            }
         }
         .font(.callout)
     }

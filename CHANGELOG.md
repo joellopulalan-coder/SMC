@@ -11,8 +11,21 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 ### Changed
 
 - On a Mac without fans, such as the MacBook Air, the app now leaves out the profiles, the Fans tab and the request to install the service. What remains is watching temperature, load, power and activity, and the stress test.
+- The orange notice in the dashboard also has a button when the service has stopped, and says why installing failed.
+- On a Mac without a battery, the app no longer says it runs on battery without an adapter.
+- A stress test with an end keeps the Mac awake; any test stops when the Mac goes to sleep instead of resuming by itself afterwards.
+
+### Security
+
+- The install script no longer writes a file in the settings folder of the user. The service uses its built-in default until the app saves a profile.
 
 ### Fixed
+
+- Stress test results say **macOS** when the service wasn't running, instead of the chosen profile.
+- After sleep, the charts start over instead of squeezing all readings into the edges.
+- **Activity** also shows programs that start many short processes, such as a compiler.
+- When a profile can't be saved, the message appears below the profile buttons and says what to do.
+- The installed service no longer keeps the "downloaded" mark, with which macOS may refuse to start it.
 
 - M3 and M4 Macs, based on reports from other projects and **not tested on such a Mac yet**:
   - The app no longer says SMC Fan controls the fans while macOS does (mode 3), and the service no longer reports a failure when it hands them back.
