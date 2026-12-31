@@ -1,5 +1,6 @@
 #!/bin/sh
-# Draws the app's screens to PNG files with made-up readings. Opens no window and changes no settings.
+# Draws the app's screens to PNG files with made-up readings. Opens no window and leaves
+# the settings of the real app alone (it has its own, local.smcfan.render).
 #   Scripts/render.sh [folder] [language]      default: build/screens en
 set -eu
 cd "$(dirname "$0")/.."

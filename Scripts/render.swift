@@ -80,11 +80,11 @@ enum Render {
         s.gpuLoad = hot ? 0.98 : warm ? 0.56 : 0.12
         s.otherCPU = 21
         s.processes = [
-            ("Xcode", "/Applications/Xcode.app", 412, 18.2, 34, false), ("Final Cut Pro", "/System/Applications/Photos.app", 186, 9.4, 3, true),
+            ("Xcode", "/Applications/Xcode.app", 412, 18.2, 34, false), ("Photos", "/System/Applications/Photos.app", 186, 9.4, 3, true),
             ("Safari", "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app", 42, 1.8, 14, true), ("Music", "/System/Applications/Music.app", 8.6, 0.4, 2, false),
             ("Mail", "/System/Applications/Mail.app", 5.1, 0.2, 3, false), ("Notes", "/System/Applications/Notes.app", 2.3, 0.1, 1, false),
             ("swift-frontend", nil, 1.9, 0.1, 6, false), ("Calendar", "/System/Applications/Calendar.app", 0.8, 0.0, 1, false),
-        ].map { ProcessGroup(id: $0.0, name: $0.0 == "Final Cut Pro" ? "Photos" : $0.0, bundlePath: $0.1, cpu: $0.2, watts: $0.3, processCount: $0.4, usingGPU: $0.5) }
+        ].map { ProcessGroup(id: $0.0, name: $0.0, bundlePath: $0.1, cpu: $0.2, watts: $0.3, processCount: $0.4, usingGPU: $0.5) }
         return s
     }
 
@@ -103,9 +103,11 @@ enum Render {
         }
     }
 
-    static let results: [StressResult] = [("Maximum", 88.0, 3.0), ("Performance", 93, 11), ("Balanced", 97, 18)].map { profile, temperature, drop in
-        StressResult(date: Date(timeIntervalSinceReferenceDate: 820_000_000), mode: .both, seconds: 180, profile: profile, maxTemp: temperature,
-                     avgPower: 97, maxPower: 121, maxFanRPM: 7800, maxDeficit: 15, cpuStart: 458, cpuEnd: 458 * (1 - drop / 100),
-                     gpuStart: 8200, gpuEnd: 8200 * (1 - drop / 300))
-    }
+    /// Real runs on a 14" M5 Max, 2026-11-01, so the README never shows an invented comparison.
+    static let results = [
+        StressResult(date: Date(timeIntervalSince1970: 1_793_550_900), mode: .both, seconds: 82, profile: "Balanced", maxTemp: 94,
+                     avgPower: 95, maxPower: 95, maxFanRPM: 7583, maxDeficit: 15, cpuStart: 458, cpuEnd: 458 * 0.82, gpuStart: 8200, gpuEnd: 8200 * 0.96),
+        StressResult(date: Date(timeIntervalSince1970: 1_793_548_980), mode: .both, seconds: 53, profile: "Performance", maxTemp: 99,
+                     avgPower: 99, maxPower: 99, maxFanRPM: 7846, maxDeficit: 17, cpuStart: 458, cpuEnd: 458 * 0.85, gpuStart: 8200, gpuEnd: 8200 * 0.96),
+    ]
 }

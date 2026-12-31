@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/dashboard.jpg" width="760" alt="SMC Fan-dashboard">
+  <img src="docs/images/dashboard.jpg" width="760" alt="SMC Fan-dashboard"><br>
+  <sub>De beelden zijn gemaakt met voorbeeldwaarden; de resultaten van de stresstest zijn echte metingen op een 14" M5 Max.</sub>
 </p>
 
 ---

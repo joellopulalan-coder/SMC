@@ -22,7 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/dashboard.jpg" width="760" alt="SMC Fan dashboard">
+  <img src="docs/images/dashboard.jpg" width="760" alt="SMC Fan dashboard"><br>
+  <sub>Screenshots are drawn with sample readings; the stress test results are real runs on a 14" M5 Max.</sub>
 </p>
 
 ---

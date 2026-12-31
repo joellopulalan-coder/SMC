@@ -18,6 +18,9 @@ jobs:
       - name: Check that the tag matches VERSION
         run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
 
+      - name: Check that the SDK has Liquid Glass
+        run: test "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -ge 26
+
       - name: Check translations
         run: python3 Scripts/check_localization.py
 
