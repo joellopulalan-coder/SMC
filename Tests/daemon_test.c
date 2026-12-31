@@ -6,6 +6,11 @@
 
 static int failures;
 
+// Behave like an M3 or M4: macOS control reads as mode 3, and fan writes are refused until
+// force test (Ftst) has been on for a few tries.
+static bool needs_unlock;
+static int unlock_tries, unlock_after = 6;
+
 // A made-up SMC with two fans, instead of Core/smc.c. refuse_writes makes it reject every write.
 static bool refuse_writes;
 static int refuse_next; // or only this many
@@ -13,12 +18,16 @@ static double fan_mode[2], fan_target[2], force_test;
 
 kern_return_t smc_open(void) { return kIOReturnSuccess; }
 void smc_close(void) {}
-uint32_t smc_key_count(void) { return 0; }
-bool smc_key_at(uint32_t index, char out[5]) { (void)index; (void)out; return false; }
+static const struct { const char *key; double value; } SENSORS[] = {{"Tp01", 45}, {"Tp02", 0}, {"Tg01", -3}, {"Tm01", 40}};
+uint32_t smc_key_count(void) { return 4; }
+bool smc_key_at(uint32_t index, char out[5]) { strcpy(out, SENSORS[index].key); return true; }
 bool smc_read(const char *key, SMCValue *val) { (void)key; (void)val; return false; }
 bool smc_to_double(const SMCValue *val, double *out) { (void)val; (void)out; return false; }
 
 bool smc_read_double(const char *key, double *out) {
+    for (int i = 0; i < 4; i++) {
+        if (!strcmp(key, SENSORS[i].key)) { *out = SENSORS[i].value; return true; }
+    }
     if (!strcmp(key + 2, "Mn")) *out = 2000;
     else if (!strcmp(key + 2, "Mx")) *out = 7000;
     else if (!strcmp(key + 2, "md")) *out = fan_mode[key[1] - '0'];
@@ -29,7 +38,13 @@ bool smc_read_double(const char *key, double *out) {
 
 bool smc_write_u8(const char *key, uint8_t v) {
     if (refuse_next > 0) { refuse_next--; return false; }
-    if (!refuse_writes && !strcmp(key, "Ftst")) { force_test = v; return true; }
+    if (!refuse_writes && !strcmp(key, "Ftst")) {
+        force_test = v;
+        unlock_tries = 0;
+        if (needs_unlock && v == 0) fan_mode[0] = fan_mode[1] = 3; // macOS takes over right away
+        return true;
+    }
+    if (needs_unlock && (force_test == 0 || unlock_tries++ < unlock_after)) return false;
     if (refuse_writes || strcmp(key + 2, "md")) return false;
     fan_mode[key[1] - '0'] = v;
     return true;
@@ -170,7 +185,7 @@ static void test_control(void) {
     CHECK(fan_mode[0] == 1);
     refuse_writes = false;
     control_step(&c, &s, 50, false);
-    CHECK(fan_mode[0] == 0 && fan_mode[1] == 0 && !s.held && !s.write_failed);
+    CHECK(fan_mode[0] == 0 && fan_mode[1] == 0 && !s.held && s.refused == 0);
 
     // Refused, but macOS already controls the fans: nothing to hand back, so no error either.
     refuse_writes = true;
@@ -192,6 +207,57 @@ static void test_control(void) {
     has_ftst = false;
 }
 
+static void test_older_macs(void) {
+    Config c = DEFAULT_CONFIG;
+    Control s = {0};
+    n_fans = 2;
+    has_ftst = needs_unlock = true;
+    ftst_set = false;
+    fan_mode[0] = fan_mode[1] = 3;
+    force_test = 0;
+    CHECK(release_all()); // mode 3 is macOS too: nothing to hand back
+
+    c.mode = MODE_MAX;
+    for (int i = 0; i < 6; i++) control_step(&c, &s, 50, false);
+    CHECK(force_test == 1 && fan_mode[0] == 1 && fan_mode[1] == 1);
+    CHECK(s.refused == 0); // refusals while unlocking are normal
+
+    // Sleep: the SMC forgets the unlock and macOS has the fans again.
+    force_test = 0;
+    fan_mode[0] = fan_mode[1] = 3;
+    for (int i = 0; i < 6; i++) control_step(&c, &s, 50, false);
+    CHECK(fan_mode[0] == 1 && fan_mode[1] == 1);
+
+    c.mode = MODE_OFF;
+    for (int i = 0; i < 3; i++) control_step(&c, &s, 50, false);
+    CHECK(force_test == 0 && fan_mode[0] == 3 && !s.held);
+
+    // A Mac that never unlocks: don't leave Ftst on, because then nobody may be cooling. Try again later.
+    unlock_after = 1000;
+    c.mode = MODE_MAX;
+    for (int i = 0; i < REFUSALS_BEFORE_REPORT; i++) control_step(&c, &s, 50, false);
+    CHECK(force_test == 0 && s.pause > 0);
+    control_step(&c, &s, 50, false);
+    CHECK(force_test == 0);
+    unlock_after = 6;
+    for (int i = 0; i < PAUSE_ROUNDS + 6; i++) control_step(&c, &s, 50, false);
+    CHECK(fan_mode[0] == 1 && fan_mode[1] == 1);
+    CHECK(release_all());
+    has_ftst = needs_unlock = false;
+    fan_mode[0] = fan_mode[1] = 0;
+}
+
+/// Sensors of cores that are asleep read 0 or less; they must count once the core wakes up.
+static void test_sleeping_sensors(void) {
+    n_cpu = n_gpu = 0;
+    find_sensors();
+    CHECK(n_cpu == 2 && n_gpu == 1);
+    double avg, max;
+    read_group(cpu_keys, n_cpu, &avg, &max);
+    NEAR(avg, 45);
+    NEAR(max, 45);
+}
+
 int main(void) {
     alarm(20); // a daemon that hangs is a failure too
     const char *dir = getenv("TMPDIR");
@@ -203,6 +269,8 @@ int main(void) {
     test_change_detection();
     test_strange_files();
     test_control();
+    test_older_macs();
+    test_sleeping_sensors();
     unlink(path);
     if (failures) printf("daemon: %d checks failed\n", failures);
     else printf("daemon: all checks passed\n");

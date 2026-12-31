@@ -13,11 +13,20 @@ Key names are four characters. Below, `0` and `1` are the fan index and `*` mean
 | `F0Tg` | flt | target speed (rpm) — written in manual mode | 2317 |
 | `F0Mn` | flt | minimum speed (rpm) | 2317 |
 | `F0Mx` | flt | maximum speed (rpm) | 7826 |
-| `F0md` | ui8 | mode: 0 = automatic (macOS), 1 = manual | 0 |
+| `F0md` | ui8 | mode: 0 = automatic (macOS), 1 = manual; see below for 3 | 0 |
 | `F0St` | ui8 | fan status | 5 |
 | `F0Dc` | flt | duty cycle (fraction) | 0.09 |
 
-On M1–M4 Macs the mode key is reported as `F0Md` (capital M), and some models only accept manual mode after `Ftst` (force test) is set to 1. The M5 Max has no `Ftst` key.
+### Other Macs
+
+**None of this has been tested on our own hardware**; it comes from the [reports collected by iSMC](https://github.com/dkorunic/iSMC/tree/HEAD/internal/reports) and from the notes of [other](https://github.com/agoodkind/macos-smc-fan/blob/HEAD/docs/research.md) [projects](https://github.com/exelban/stats). SMC Fan checks which keys exist instead of looking at the model.
+
+- **Mode key**: most M1–M4 Macs call it `F0Md` (capital M), but an M4 Max Mac Studio has `F0md`, like the M5.
+- **Mode 3**: with macOS in control, the mode reads 0, or 3 on some M3 and M4 Macs whose fans stand still. Only 1 is manual.
+- **`Ftst`** (force test): present on M3 and M4 laptops, which reportedly accept manual mode only after it is set to 1 — and then only after 1 to 15 seconds. Many other Macs, including the M5 Max, don't have the key.
+- **Sleep** reportedly resets `Ftst` and hands the fans back to macOS, so SMC Fan checks it every round that a write is refused. If a Mac keeps refusing for 20 seconds, it sets `Ftst` back to 0 and tries again a minute later.
+- **Sleeping cores**: `Tp**` and `Tg**` exist on M1–M5, but sensors of cores that are switched off can read 0 or less. They count again as soon as they give a normal reading.
+- **MacBook Air**: no `FNum` and no fan keys.
 
 When macOS decides the Mac is cool enough, it stops the fans: `F0Ac` reads 0.
 
