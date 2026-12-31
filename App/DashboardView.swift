@@ -51,7 +51,7 @@ struct DashboardView: View {
             let isWide = geometry.size.width >= 940
             ScrollView {
                 VStack(spacing: Look.gap) {
-                    if helper.state != .running, !monitor.fanless { ServiceBanner() }
+                    if helper.state != .running, !monitor.fanless { ServiceBanner(showsError: shownTab != .settings) } // there the error has its own place
                     if shownTab != .settings { UpdateNotice() } // there it has its own card
                     switch shownTab {
                     case .overview: OverviewTab(isWide: isWide)
@@ -154,6 +154,15 @@ struct StatTile: View {
 private struct ServiceBanner: View {
     @EnvironmentObject private var helper: HelperManager
     @EnvironmentObject private var settings: SettingsStore
+    let showsError: Bool
+
+    private var action: String {
+        switch helper.state {
+        case .outdated: tr("Update")
+        case .stopped: tr("Restart")
+        default: tr("Install")
+        }
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -164,14 +173,15 @@ private struct ServiceBanner: View {
                      ? tr("The service is still running, but this app has a newer version. Updating asks for your password.")
                      : tr("Without the background service, SMC Fan can only watch, not control the fans."))
                     .font(.subheadline).foregroundStyle(.secondary)
+                if showsError, let error = helper.lastError {
+                    Text(error).font(.caption).fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer()
-            if helper.state == .notInstalled || helper.state == .outdated {
-                Button(helper.state == .outdated ? tr("Update") : tr("Install")) {
-                    if helper.install() { settings.writeConfig() }
-                }
-                .buttonStyle(PillButtonStyle(prominent: true))
+            Button(action) {
+                if helper.install() { settings.writeConfig() }
             }
+            .buttonStyle(PillButtonStyle(prominent: true))
         }
         .padding(16)
         .background(.orange.opacity(0.14), in: Look.shape())

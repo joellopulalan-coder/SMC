@@ -103,7 +103,7 @@ final class SettingsStore: ObservableObject {
             try (lines.joined(separator: "\n") + "\n").write(toFile: Self.configPath, atomically: true, encoding: .utf8)
             writeError = nil
         } catch {
-            writeError = tr("Couldn't save the profile. Is the background service installed?")
+            writeError = tr("Couldn't save the profile. Restart the background service under Settings.")
         }
     }
 }

@@ -4,6 +4,14 @@ struct StressTab: View {
     @EnvironmentObject private var monitor: SensorMonitor
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var stress: StressTest
+    @EnvironmentObject private var helper: HelperManager
+
+    /// What cooled the Mac: without a running service that is macOS, whatever profile is chosen.
+    private var cooling: String {
+        if monitor.fanless { return monitor.topology.chip }
+        let noService = helper.state == .notInstalled || helper.state == .stopped
+        return (noService ? FanProfile.macOS : settings.profile).title
+    }
 
     var body: some View {
         Panel(tr("Stress test")) {
@@ -35,7 +43,7 @@ struct StressTab: View {
                     Button { stress.stop() } label: { Label(tr("Stop"), systemImage: "stop.fill") }
                         .buttonStyle(PillButtonStyle(tint: Color(hex: 0xC81E1E), prominent: true))
                 } else {
-                    Button { stress.start(monitor: monitor, profile: monitor.fanless ? monitor.topology.chip : settings.profile.title) } label: {
+                    Button { stress.start(monitor: monitor, profile: cooling) } label: {
                         Label(tr("Start test"), systemImage: "play.fill")
                     }
                     .buttonStyle(PillButtonStyle(prominent: true))

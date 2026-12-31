@@ -14,13 +14,12 @@ launchctl bootout "system/$LABEL" 2>/dev/null || true
 
 install -d -m 755 -o root -g wheel /Library/PrivilegedHelperTools
 install -m 755 -o root -g wheel "$SRC" "$HELPER"
+# install also copies the "downloaded" mark, with which macOS may refuse to start the service.
+xattr -d com.apple.quarantine "$HELPER" 2>/dev/null || true
 
-# The app (running as the user) writes the profile; the daemon only reads it.
+# The app (running as the user) writes the profile; the daemon only reads it, and uses its default until
+# then. Don't write in this folder here: root would follow a link that the user put in it.
 install -d -m 755 -o "$OWNER" -g staff "$CONF_DIR"
-if [ ! -f "$CONF_DIR/config" ]; then
-    printf 'profile=balanced\nmode=curve\ntakeover=65\nrelease=60\npoint=65:30\npoint=75:60\npoint=85:100\n' > "$CONF_DIR/config"
-    chown "$OWNER":staff "$CONF_DIR/config"
-fi
 
 cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

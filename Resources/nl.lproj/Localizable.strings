@@ -39,7 +39,7 @@
 "Steps in at 55 °C and cools aggressively. Less throttling, more noise." = "Grijpt al bij 55 °C in en koelt agressief. Minder throttling, meer geluid.";
 "Both fans at maximum speed, all the time." = "Beide fans continu op maximale snelheid.";
 "Your own takeover threshold and curve." = "Je eigen overnamedrempel en curve.";
-"Couldn't save the profile. Is the background service installed?" = "Kon het profiel niet opslaan. Is de achtergronddienst geïnstalleerd?";
+"Couldn't save the profile. Restart the background service under Settings." = "Kon het profiel niet opslaan. Start de achtergronddienst opnieuw bij Instellingen.";
 
 /* Background service */
 "Background service not installed" = "Achtergronddienst niet geïnstalleerd";

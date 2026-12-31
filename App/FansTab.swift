@@ -5,7 +5,6 @@ import SwiftUI
 struct FansTab: View {
     @EnvironmentObject private var monitor: SensorMonitor
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var helper: HelperManager
     let isWide: Bool
 
     var body: some View {
@@ -17,9 +16,6 @@ struct FansTab: View {
                 CurveChart(profile: settings.profile, curve: settings.activeCurve, current: monitor.hottest)
                 if settings.profile == .custom {
                     CurveEditor(curve: $settings.custom)
-                }
-                if let error = settings.writeError, helper.state != .notInstalled {
-                    Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
                 }
             }
         } right: {

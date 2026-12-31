@@ -6,6 +6,7 @@ struct NowCard: View {
     @EnvironmentObject private var monitor: SensorMonitor
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var stress: StressTest
+    @EnvironmentObject private var helper: HelperManager
     var radius: CGFloat = Look.radius
     /// Roomier in the dashboard.
     var large = false
@@ -30,7 +31,14 @@ struct NowCard: View {
                     .accessibilityValue("\(Int(monitor.hottest.rounded())) °C")
             }
             if !monitor.fans.isEmpty { fans }
-            if !monitor.fanless { ProfileButtons(showsAllNames: large) }
+            if !monitor.fanless {
+                ProfileButtons(showsAllNames: large)
+                if let error = settings.writeError, helper.state != .notInstalled {
+                    Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
         .padding(padding)
         .foregroundStyle(.white) // not .primary: under glass that lets the background shine through

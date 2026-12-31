@@ -22,6 +22,8 @@ struct PowerReading: Equatable {
     var charging = false
     var externalConnected = false
     var adapterWatts: Int?
+    /// False on desktops, such as the Mac mini.
+    var hasBattery: Bool { batteryPercent != nil || externalConnected }
 
     /// W the battery adds while the adapter is connected: the Mac draws more than the adapter delivers.
     var deficit: Double? {
@@ -264,6 +266,8 @@ final class SensorMonitor: ObservableObject {
                 self.seq += 1
                 // Load is a difference between two readings, so the first one would draw a false jump from 0.
                 if self.seq == 1 { return }
+                // The Mac slept or the clock was changed: the gap would push all readings to the edges.
+                if let last = self.history.last, abs(last.date.timeIntervalSinceNow) > 60 { self.history = [] }
                 self.history.append(Sample(id: self.seq, date: Date(), cpu: cpu.max, gpu: gpu.max,
                                            rpm: self.averageRPM, power: snap.power.system ?? 0,
                                            typeLoads: self.topology.types.map(self.load(of:)),
