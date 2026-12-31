@@ -103,7 +103,7 @@ Requires **macOS 15 Sequoia or later** and an **Apple Silicon** Mac. Developed o
      xattr -dr com.apple.quarantine "/Applications/SMC Fan.app"
      ```
 4. In the dashboard, click **Install** and enter your password. This installs the background service that controls the fans (see [How it works](#how-it-works)). Without it, SMC Fan can only monitor.
-5. Optional: enable **Open SMC Fan at login** at the bottom of the dashboard.
+5. Optional: enable **Open SMC Fan at login** under **Settings** in the dashboard.
 
 Every release lists a SHA-256 checksum, so you can verify the download with `shasum -a 256 SMC-Fan-*.zip`.
 
@@ -158,7 +158,9 @@ SMC Fan doesn't hard-code any of this: it reads the core types from macOS (`hw.p
 
 ### Activity
 
-The **Activity** block lists the apps and processes using the most CPU right now, sorted by CPU, power or GPU:
+<p align="center"><img src="docs/images/activity.jpg" width="760" alt="Activity list with made-up readings"></p>
+
+The **Activity** tab lists the apps and processes using the most CPU right now, sorted by CPU, power or GPU:
 
 - **CPU** follows Activity Monitor's convention: 100% is one full core. An app's helper processes are added up under the app (Chrome's dozens of helpers become one "Google Chrome" row), and several copies of the same program form one row.
 - **Power** is the energy macOS attributes to each process (`ri_energy_nj`).
@@ -169,7 +171,15 @@ The list is only measured while the dashboard is visible, so it costs nothing wh
 
 ### Menu bar
 
-Choose what appears next to the icon in **Dashboard → Menu bar**. The icon itself tells you what's going on:
+<p align="center">
+  <img src="docs/images/menu-cool.jpg" width="250" alt="Menu bar panel, cool">
+  <img src="docs/images/menu-warm.jpg" width="250" alt="Menu bar panel, warm">
+  <img src="docs/images/menu-hot.jpg" width="250" alt="Menu bar panel during a stress test">
+</p>
+
+The main card takes on the color of the heat: blue below 60 °C, orange from 60 °C, red from 80 °C. The waving bar is the fan speed, and the buttons below it switch profiles.
+
+Choose what appears next to the icon in **Dashboard → Settings**. The icon itself tells you what's going on:
 
 | Icon | Meaning |
 |---|---|
@@ -276,7 +286,7 @@ How it stays light: the dashboard draws nothing while it's closed or fully cover
 
 ## Uninstalling
 
-1. Open the dashboard, scroll to **Background service** and click **Remove** (asks for your password). The service stops and the fans go back to macOS.
+1. Open the dashboard, go to **Settings** and click **Remove** (asks for your password). The service stops and the fans go back to macOS.
 2. Quit SMC Fan and move it to the Trash.
 3. Optionally remove the leftovers:
    ```bash

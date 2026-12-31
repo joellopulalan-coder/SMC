@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-15
+    runs-on: macos-26 # its SDK has Liquid Glass; the app still runs on macOS 15
     steps:
       - uses: actions/checkout@v4
         with:

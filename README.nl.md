@@ -79,7 +79,7 @@ Vereist **macOS 15 Sequoia of nieuwer** en een Mac met **Apple Silicon**.
      xattr -dr com.apple.quarantine "/Applications/SMC Fan.app"
      ```
 4. Klik in het dashboard op **Installeren** en voer je wachtwoord in. Dit installeert de achtergronddienst die de fans aanstuurt. Zonder die dienst kan SMC Fan alleen meekijken.
-5. Optioneel: zet **SMC Fan openen bij inloggen** aan, onderaan het dashboard.
+5. Optioneel: zet **SMC Fan openen bij inloggen** aan bij **Instellingen** in het dashboard.
 
 ### Zelf bouwen
 
@@ -118,7 +118,7 @@ Meer details staan (in het Engels) in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 
 ## Verwijderen
 
-1. Open het dashboard, scroll naar **Achtergronddienst** en klik op **Verwijderen**. De dienst stopt en de fans gaan terug naar macOS.
+1. Open het dashboard, ga naar **Instellingen** en klik op **Verwijderen**. De dienst stopt en de fans gaan terug naar macOS.
 2. Sluit SMC Fan en gooi de app in de prullenmand.
 3. Optioneel de restjes opruimen:
    ```bash

@@ -141,6 +141,7 @@ final class SensorMonitor: ObservableObject {
         var power = PowerReading()
         /// Shortfall (W) once it occurs in two readings in a row; avoids flicker on short spikes.
         var overdraw: Double?
+        var heat = Heat.cool
         var coreLoads: [Double] = [] // per logical CPU, 0...1
         var gpuLoad: Double?
         /// Only filled while the dashboard is visible.
@@ -163,6 +164,7 @@ final class SensorMonitor: ObservableObject {
     var power: PowerReading { current.power }
     var overdraw: Double? { current.overdraw }
     var hottest: Double { max(cpuMax, gpuMax) }
+    var heat: Heat { current.heat }
     var anyManual: Bool { fans.contains { $0.manual } }
     var averageRPM: Double { fans.isEmpty ? 0 : fans.map(\.rpm).reduce(0, +) / Double(fans.count) }
     var coreLoads: [Double] { current.coreLoads }
@@ -189,6 +191,7 @@ final class SensorMonitor: ObservableObject {
     private var overdrawStreak = 0 // >0: readings with a shortfall in a row, <0: without
 
     init() {
+        #if !RENDER
         queue.async { [weak self] in
             let reader = SMCReader()
             let battery = BatteryReader()
@@ -203,6 +206,7 @@ final class SensorMonitor: ObservableObject {
                 self.schedule()
             }
         }
+        #endif
     }
 
     /// Read every 2 s while the dashboard is open or a stress test runs, otherwise every 5 s.
@@ -250,6 +254,7 @@ final class SensorMonitor: ObservableObject {
                 let wasActive = self.current.overdraw != nil
                 let active = self.overdrawStreak >= 2 || (wasActive && self.overdrawStreak > -2)
                 snap.overdraw = active ? (deficit ?? self.current.overdraw) : nil
+                snap.heat = self.current.heat.next(at: max(cpu.max, gpu.max))
                 self.current = snap
                 self.seq += 1
                 self.history.append(Sample(id: self.seq, date: Date(), cpu: cpu.max, gpu: gpu.max,
@@ -263,3 +268,12 @@ final class SensorMonitor: ObservableObject {
         }
     }
 }
+
+#if RENDER
+extension SensorMonitor {
+    /// Made-up readings for Scripts/render.sh.
+    func show(_ snapshot: Snapshot, history: [Sample], topology: CPUTopology) {
+        (ready, current, self.history, self.topology) = (true, snapshot, history, topology)
+    }
+}
+#endif

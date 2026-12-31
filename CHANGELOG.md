@@ -4,6 +4,17 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+
+- New design. The main card takes on the color of the heat (blue, orange, red), like the cover color of a music popup, and shows the fan speed as a waving bar. Liquid Glass on macOS 26 and later, a regular material on macOS 15.
+- The dashboard has five tabs instead of one long page: Overview, Activity, Fans, Test and Settings. The content keeps a readable width on large displays and uses two columns when there is room.
+- The fan profiles are one click away on the main card, in the menu bar panel and in the dashboard.
+- Longer explanations moved behind small info marks.
+
+### Added
+
+- `Scripts/render.sh` draws every screen to PNG files with made-up readings, without opening a window.
+
 ## [1.2.0] - 2026-11-08
 
 ### Added

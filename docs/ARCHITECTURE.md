@@ -9,7 +9,7 @@ App/          SwiftUI menu bar app and dashboard
 Core/         C: SMC access (smc.c) and the CPU stress engine (stress.c)
 Daemon/       C: smcfan, the command-line tool that is also the root daemon
 Resources/    Info.plist, install/uninstall scripts, bridging header, translations (*.lproj)
-Scripts/      icon generator, packaging, localization check
+Scripts/      icon generator, packaging, localization check, screen renderer
 docs/         this documentation and the README images
 build.sh      builds everything into build/
 ```
@@ -79,13 +79,23 @@ The app writes it atomically (write to a temporary file, then rename), so the da
 | `ProcessMonitor.swift` | Per-process CPU and energy, grouped per app, and which apps use the GPU |
 | `HelperManager.swift` | Installs/updates/removes the daemon and detects whether it runs (by testing its lock) |
 | `StressTest.swift` | CPU and GPU load, scores, results |
-| `DashboardView.swift` | The dashboard |
+| `Theme.swift`, `NowCard.swift` | The look: heat colors, glass, cards, buttons, bars; and the main card |
+| `DashboardView.swift`, `*Tab.swift` | The dashboard window and its five tabs |
+| `DashboardWindow.swift` | Tracks whether the dashboard is really visible |
 | `MenuBarView.swift` | The menu bar panel |
 | `Localization.swift` | `tr()`, the single entry point for translated strings |
 
 **Installing the daemon.** `HelperManager` runs `Resources/install.sh` as root through `NSAppleScript`'s `do shell script … with administrator privileges`, which shows the standard password prompt. The script copies the bundled `smcfand` to `/Library/PrivilegedHelperTools`, creates the config directory owned by the user, writes the LaunchDaemon plist and bootstraps it. `SMAppService` daemons were not used because they require a Developer ID–signed app.
 
 **Detecting updates.** The app compares its bundled `smcfand` byte-for-byte with the installed one and offers **Update** when they differ.
+
+### The look
+
+One idea carries the design: the main card (`NowCard`) is colored by how hot the chip is, in three steps with 3 °C of slack so it doesn't flicker around a limit (`Heat`). Only that card and the tab bar are glass; everything else is a flat fill, because every glass surface costs GPU time. The glass needs macOS 26 (and its SDK), so `View.glass` falls back to a material. The tint is a fill under the glass: macOS drops `Glass.tint` in windows that aren't active.
+
+The wave in the fan bar stands still on purpose. A moving one would make macOS redraw the window at the display's refresh rate.
+
+`Scripts/render.sh [folder] [language]` draws every screen with made-up readings (compiled with `-DRENDER`), without opening a window. Glass can't be drawn off screen, so it shows the material instead. The README images come from it.
 
 ### Staying lightweight
 

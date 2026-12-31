@@ -59,7 +59,21 @@
 "The service runs as root in the background, also when this app is closed, and starts automatically at boot. When it stops or is removed, the fans go back to macOS." = "De dienst draait als root op de achtergrond, ook als deze app dicht is, en start vanzelf bij het opstarten. Bij stoppen of verwijderen gaan de fans terug naar macOS.";
 "Open SMC Fan at login" = "SMC Fan openen bij inloggen";
 
+/* Main card */
+"Running cool" = "Lekker koel";
+"Warming up" = "Wordt warm";
+"Running hot" = "Loopt heet";
+"fans off" = "fans uit";
+
+/* Tabs */
+"Section" = "Onderdeel";
+"Overview" = "Overzicht";
+"Fans" = "Fans";
+"Settings" = "Instellingen";
+"Sort by" = "Sorteren op";
+
 /* Dashboard */
+"not charging" = "laadt niet";
 "Power" = "Stroom";
 "Stress test" = "Stresstest";
 "Menu bar" = "Menubalk";
@@ -70,7 +84,6 @@
 "%@ adapter" = "%@-adapter";
 "not connected" = "niet aangesloten";
 "charging at %@" = "laadt met %@";
-"on adapter, not charging" = "op adapter, laadt niet";
 "on battery" = "op batterij";
 
 /* Stress test */
@@ -83,18 +96,16 @@
 "Duration" = "Duur";
 "Start test" = "Start test";
 "GPU test unavailable (Metal couldn't start)." = "GPU-test niet beschikbaar (Metal kon niet starten).";
-"%@ — %@ left" = "%1$@ — nog %2$@";
 "Running for %@" = "Loopt %@";
 "CPU score" = "CPU-score";
 "GPU score" = "GPU-score";
-"%@ cores at full load" = "%@ cores vol";
+"%@ cores at full load" = "%@ kernen vol";
 "Hottest sensor" = "Heetste sensor";
 "fans %@" = "fans %@";
 "battery adds %@" = "batterij vult %@ aan";
 "adapter keeps up" = "adapter houdt het bij";
 "Results" = "Resultaten";
 "Clear" = "Wissen";
-"When" = "Wanneer";
 "Test" = "Test";
 "Max" = "Max";
 "Avg." = "Gem.";
@@ -120,9 +131,7 @@
 
 /* Activity */
 "Activity" = "Activiteit";
-"Which apps and processes the load comes from right now." = "Van welke apps en processen de belasting nu komt.";
 "Measuring…" = "Bezig met meten…";
-"Name" = "Naam";
 "%@ processes" = "%@ processen";
 "Sent work to the GPU in the last seconds" = "Stuurde de afgelopen seconden werk naar de GPU";
 "Other system processes" = "Overige systeemprocessen";
@@ -133,8 +142,6 @@
 
 /* Fan curve */
 "now %@" = "nu %@";
-"temperature (°C)" = "temperatuur (°C)";
-"fan %" = "fan %";
 "macOS controls the fans" = "macOS regelt de fans";
 "Take over from" = "Overname vanaf";
 "back to macOS below %@" = "terug naar macOS onder %@";
