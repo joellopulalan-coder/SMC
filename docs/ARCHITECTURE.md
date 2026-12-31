@@ -9,6 +9,7 @@ App/          SwiftUI menu bar app and dashboard
 Core/         C: SMC access (smc.c) and the CPU stress engine (stress.c)
 Daemon/       C: smcfan, the command-line tool that is also the root daemon
 Resources/    Info.plist, install/uninstall scripts, bridging header, translations (*.lproj)
+Tests/        tests for the daemon and the update check (Scripts/test.sh)
 Scripts/      icon generator, packaging, localization check, screen renderer, README images
 docs/         this documentation and the README images
 build.sh      builds everything into build/
@@ -37,11 +38,12 @@ One binary, several roles: `status` and `keys` for anyone, and `run`, `daemon` a
 
 1. **Start**: take an exclusive `flock` on `/var/run/smcfan.lock` (a refused second instance exits without touching the fans), then hand all fans back to macOS to start from a known state.
 2. **Every 2 seconds**:
-   - reload the config file if its modification time changed;
+   - reload the config file if it was replaced or changed (inode, size and modification time in nanoseconds: while a slider moves, the app saves several times a second);
    - read all CPU (`Tp*`) and GPU (`Tg*`) sensors and take the hottest;
    - smooth it with an exponential moving average (factor 0.3);
    - decide: take over at or above `takeover`, keep control until below `release` (hysteresis), always for `max`, never for `off`;
    - when in control, set manual mode and the target speed for every fan — every cycle, because the SMC may fall back to automatic after sleep.
+   - when it no longer wants control, hand the fans back, and try again next round if the SMC refuses.
 3. **Stop** (SIGTERM from launchd, SIGINT, SIGHUP): hand the fans back to macOS *before* closing the SMC connection.
 
 The fan percentage comes from the curve:
@@ -54,7 +56,7 @@ On M5-generation Macs manual mode is `F*md`; earlier Apple Silicon uses `F*Md` a
 
 ### Config file
 
-`/Library/Application Support/SMCFan/config` is owned by the user (so the app can write it without a password) and read by the root daemon. One setting per line; unknown lines are ignored:
+`/Library/Application Support/SMCFan/config` is owned by the user (so the app can write it without a password) and read by the root daemon. One setting per line; unknown lines and values that aren't finite numbers are ignored:
 
 ```text
 profile=balanced      for humans and the app; ignored by the daemon
@@ -78,6 +80,7 @@ The app writes it atomically (write to a temporary file, then rename), so the da
 | `CoreLoad.swift` | CPU topology (core types and clusters), per-core load and GPU utilization |
 | `ProcessMonitor.swift` | Per-process CPU and energy, grouped per app, and which apps use the GPU |
 | `HelperManager.swift` | Installs/updates/removes the daemon and detects whether it runs (by testing its lock) |
+| `UpdateChecker.swift` | Asks GitHub for the newest version; off by default |
 | `StressTest.swift` | CPU and GPU load, scores, results |
 | `Theme.swift`, `NowCard.swift` | The look: heat colors, glass, cards, buttons, bars; and the main card |
 | `DashboardView.swift`, `*Tab.swift` | The dashboard window and its five tabs |
@@ -89,6 +92,8 @@ The app writes it atomically (write to a temporary file, then rename), so the da
 **Installing the daemon.** `HelperManager` runs `Resources/install.sh` as root through `NSAppleScript`'s `do shell script … with administrator privileges`, which shows the standard password prompt. The script copies the bundled `smcfand` to `/Library/PrivilegedHelperTools`, creates the config directory owned by the user, writes the LaunchDaemon plist and bootstraps it. `SMAppService` daemons were not used because they require a Developer ID–signed app.
 
 **Detecting updates.** The app compares its bundled `smcfand` byte-for-byte with the installed one and offers **Update** when they differ.
+
+**New versions.** `UpdateChecker` is the only code that uses the network. It has no timer: the notice only shows in the dashboard and the menu bar panel, so opening one of those is the moment to check, if the last attempt was more than a day ago.
 
 ### The look
 
@@ -103,6 +108,7 @@ The wave in the fan bar stands still on purpose. A moving one would make macOS r
 A menu bar utility runs all day, so every idle cycle counts:
 
 - **One published value per cycle.** `SensorMonitor` publishes a single `Snapshot` instead of many properties, so views re-render once per reading.
+- **Only real changes are published.** Assigning a `@Published` property redraws every view that uses it, even with the same value, so `HelperManager` compares first.
 - **Adaptive polling.** 5 s when only the menu bar is visible, 2 s with the dashboard open or a stress test running. Timers have a tolerance so macOS can coalesce wake-ups.
 - **The dashboard draws nothing while hidden.** SwiftUI keeps a closed `Window` alive, and without this the charts would keep redrawing in the background. `WindowState` tracks the window's visibility (close, occlusion, key status) and swaps the content for `Color.clear` while it isn't visible.
 - **Charts are one `Canvas` each.** Together with leaving out implicit animations, that took the open dashboard from 10–19% CPU and 262 MB to 2.4% and 53 MB on the M5 Max. Those animations also ran in the *closed* menu bar panel, which SwiftUI keeps alive as well.

@@ -21,6 +21,7 @@ cp -R Resources/*.lproj "$APP/Resources/"
 # at the same time would otherwise switch each other's tab.
 plutil -create xml1 "$APP/Info.plist"
 plutil -insert CFBundleIdentifier -string "$ID" "$APP/Info.plist"
+plutil -insert CFBundleShortVersionString -string "$(cat VERSION)" "$APP/Info.plist"
 plutil -insert CFBundleExecutable -string Render "$APP/Info.plist"
 plutil -insert CFBundleDevelopmentRegion -string en "$APP/Info.plist"
 "$APP/MacOS/Render" "$OUT" -AppleLanguages "(${2:-en})"

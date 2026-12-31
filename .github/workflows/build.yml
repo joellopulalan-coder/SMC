@@ -20,6 +20,9 @@ jobs:
       - name: Check translations
         run: python3 Scripts/check_localization.py
 
+      - name: Test
+        run: Scripts/test.sh
+
       - name: Build
         run: ./build.sh
 

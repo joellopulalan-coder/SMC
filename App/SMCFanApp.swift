@@ -17,6 +17,7 @@ struct SMCFanApp: App {
                 .environmentObject(settings)
                 .environmentObject(helper)
                 .environmentObject(stress)
+                .environmentObject(appDelegate.updates)
         }
         .defaultSize(width: 1040, height: 860)
         .windowStyle(.hiddenTitleBar)
@@ -29,6 +30,7 @@ struct SMCFanApp: App {
                 .environmentObject(settings)
                 .environmentObject(helper)
                 .environmentObject(stress)
+                .environmentObject(appDelegate.updates)
         } label: {
             MenuBarLabel()
                 .environmentObject(monitor)
@@ -44,12 +46,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static var openDashboard: (() -> Void)?
     /// At login, start in the menu bar only; when opened by hand, also show the dashboard.
     static var openDashboardOnLaunch = true
+    let updates = UpdateChecker()
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         let event = NSAppleEventManager.shared().currentAppleEvent
         let loginItem = event?.eventID == kAEOpenApplication &&
             event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
         Self.openDashboardOnLaunch = !loginItem
+
+        // The dashboard or the menu bar panel: the only places that show a newer version.
+        NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil,
+                                               queue: .main) { [updates] _ in updates.checkIfDue() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

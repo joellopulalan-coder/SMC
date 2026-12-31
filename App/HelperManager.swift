@@ -18,6 +18,7 @@ final class HelperManager: ObservableObject {
     init() {
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refresh() }
+        timer?.tolerance = 1 // lets macOS coalesce wake-ups
     }
 
     var statusText: String {
@@ -30,22 +31,24 @@ final class HelperManager: ObservableObject {
     }
 
     func refresh() {
+        // Assigning a published value redraws every view that uses it, even when it stays the same.
+        let newState = Self.currentState()
+        if state != newState { state = newState }
+        let atLogin = SMAppService.mainApp.status == .enabled
+        if launchAtLogin != atLogin { launchAtLogin = atLogin }
+    }
+
+    private static func currentState() -> State {
         #if RENDER
-        state = .running
-        return
+        return .running
         #else
         let fm = FileManager.default
-        guard fm.fileExists(atPath: Self.plistPath), fm.fileExists(atPath: Self.helperPath) else {
-            state = .notInstalled
-            return
-        }
+        guard fm.fileExists(atPath: plistPath), fm.fileExists(atPath: helperPath) else { return .notInstalled }
         if let bundled = Bundle.main.path(forResource: "smcfand", ofType: nil),
-           !fm.contentsEqual(atPath: bundled, andPath: Self.helperPath) {
-            state = .outdated
-        } else {
-            state = Self.daemonHoldsLock() ? .running : .stopped
+           !fm.contentsEqual(atPath: bundled, andPath: helperPath) {
+            return .outdated
         }
-        launchAtLogin = SMAppService.mainApp.status == .enabled
+        return daemonHoldsLock() ? .running : .stopped
         #endif
     }
 

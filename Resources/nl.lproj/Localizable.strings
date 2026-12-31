@@ -146,3 +146,15 @@
 "Take over from" = "Overname vanaf";
 "back to macOS below %@" = "terug naar macOS onder %@";
 "Point %@" = "Punt %@";
+
+/* Updates */
+"Updates" = "Updates";
+"Installed version" = "Geïnstalleerde versie";
+"Checking…" = "Bezig met controleren…";
+"You have the newest version" = "Je hebt de nieuwste versie";
+"Couldn't check for updates" = "Controleren op updates is niet gelukt";
+"Version %@ is available" = "Versie %@ is beschikbaar";
+"Download" = "Downloaden";
+"Check now" = "Nu controleren";
+"Check for updates automatically" = "Automatisch op updates controleren";
+"Asks GitHub for the newest version, at most once a day. While this is off, the app makes no connections by itself." = "Vraagt GitHub naar de nieuwste versie, hooguit één keer per dag. Staat dit uit, dan maakt de app uit zichzelf geen verbinding.";

@@ -49,6 +49,7 @@ struct DashboardView: View {
             ScrollView {
                 VStack(spacing: Look.gap) {
                     if helper.state != .running { ServiceBanner() }
+                    if tab != .settings { UpdateNotice() } // there it has its own card
                     switch tab {
                     case .overview: OverviewTab(isWide: isWide)
                     case .activity: ActivityTab()

@@ -8,6 +8,7 @@ struct SettingsTab: View {
             MenuBarSettings()
         } right: {
             ServicePanel()
+            UpdatePanel()
         }
     }
 }
@@ -102,5 +103,63 @@ private struct ServicePanel: View {
 
     private func install() {
         if helper.install() { settings.writeConfig() }
+    }
+}
+
+private struct UpdatePanel: View {
+    @EnvironmentObject private var updates: UpdateChecker
+    @Environment(\.openURL) private var openURL
+
+    private var statusText: String {
+        if let version = updates.available { return tr("Version %@ is available", version) }
+        return switch updates.status {
+        case .idle: tr("Installed version")
+        case .checking: tr("Checking…")
+        case .upToDate: tr("You have the newest version")
+        case .failed: tr("Couldn't check for updates")
+        }
+    }
+
+    var body: some View {
+        Panel(tr("Updates")) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: "SMC Fan \(updates.current)").fontWeight(.semibold)
+                    Text(statusText).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                if updates.available != nil {
+                    Button(tr("Download")) { openURL(UpdateChecker.releasePage) }
+                } else {
+                    Button(tr("Check now")) { updates.check() }.disabled(updates.status == .checking)
+                }
+            }
+            .buttonStyle(PillButtonStyle())
+            Divider()
+            SettingRow(title: tr("Check for updates automatically"),
+                       detail: tr("Asks GitHub for the newest version, at most once a day. While this is off, the app makes no connections by itself."),
+                       isOn: $updates.enabled)
+        }
+    }
+}
+
+/// Appears in the dashboard and the menu bar panel once a newer version is known.
+struct UpdateNotice: View {
+    @EnvironmentObject private var updates: UpdateChecker
+    @Environment(\.openURL) private var openURL
+    var radius: CGFloat = Look.radius
+
+    var body: some View {
+        if let version = updates.available {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.down.circle.fill").font(.title3).foregroundStyle(.blue)
+                Text(tr("Version %@ is available", version)).font(.callout.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Button(tr("Download")) { openURL(UpdateChecker.releasePage) }.buttonStyle(PillButtonStyle())
+            }
+            .padding(14)
+            .background(.blue.opacity(0.14), in: Look.shape(radius))
+        }
     }
 }

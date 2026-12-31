@@ -113,6 +113,8 @@ Requires **macOS 15 Sequoia or later** and an **Apple Silicon** Mac. The glass l
 
 **Updating**: replace the app with the new version and open it. If the dashboard then shows **Update**, click it once so the background service gets the new version too.
 
+To hear about new versions, turn on **Check for updates automatically** under **Settings**, or click **Check now** there. It's off by default. The app only tells you there is a new version; you download it yourself.
+
 Every release lists a SHA-256 checksum, so you can verify the download with `shasum -a 256 SMC-Fan-*.zip`.
 
 ### Build from source
@@ -141,7 +143,7 @@ Click the icon in the menu bar for the panel, and **Open dashboard** for everyth
 | **Activity** | which apps the load comes from |
 | **Fans** | the profiles and the fan curve |
 | **Test** | the stress test and its results |
-| **Settings** | what the menu bar shows, the background service, and opening at login |
+| **Settings** | what the menu bar shows, the background service, opening at login, and checking for updates |
 
 ### Profiles
 
@@ -326,6 +328,7 @@ sudo launchctl bootout system/local.smcfan; sudo rm -f /Library/LaunchDaemons/lo
 
 ## Safety
 
+- **No connections unless you ask for one.** The update check is the only thing that uses the network. It's off by default and asks GitHub for the newest version number, at most once a day. No telemetry, no accounts.
 - SMC Fan only changes **fan mode and target speed**. It never touches voltages, power limits or firmware.
 - Apple's own thermal protection keeps working no matter what you set: the chip throttles and, in the extreme, the Mac shuts down before it gets damaged.
 - The fans **always go back to macOS** when the service stops, is removed or restarts, and when the temperature drops below the release threshold.
@@ -393,7 +396,7 @@ Contributions are very welcome — especially **hardware reports from other Macs
 - [ ] More languages
 - [ ] Per-fan curves
 - [ ] Desktop widget
-- [ ] Automatic update check
+- [x] Automatic update check
 
 ## Acknowledgements
 
