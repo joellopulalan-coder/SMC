@@ -16,7 +16,7 @@ The app runs as the user. It asks for administrator rights only when you click *
 
 ## Downloads
 
-Release builds are ad-hoc signed, not notarized. Every release lists a SHA-256 checksum. If you'd rather not trust a binary, build from source with `./build.sh` — it's one script and a few hundred lines of C and Swift.
+Release builds are ad-hoc signed, not notarized. Every release lists a SHA-256 checksum. If you'd rather not trust a binary, build from source with `./build.sh` — it's one script and a few thousand lines of C and Swift, without dependencies.
 
 ## Reporting a vulnerability
 

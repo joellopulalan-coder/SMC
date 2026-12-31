@@ -9,7 +9,7 @@ App/          SwiftUI menu bar app and dashboard
 Core/         C: SMC access (smc.c) and the CPU stress engine (stress.c)
 Daemon/       C: smcfan, the command-line tool that is also the root daemon
 Resources/    Info.plist, install/uninstall scripts, bridging header, translations (*.lproj)
-Scripts/      icon generator, packaging, localization check, screen renderer
+Scripts/      icon generator, packaging, localization check, screen renderer, README images
 docs/         this documentation and the README images
 build.sh      builds everything into build/
 ```
@@ -94,9 +94,9 @@ The app writes it atomically (write to a temporary file, then rename), so the da
 
 One idea carries the design: the main card (`NowCard`) is colored by how hot the chip is, in three steps with 3 °C of slack so it doesn't flicker around a limit (`Heat`). Only that card and the tab bar are glass; everything else is a flat fill, because every glass surface costs GPU time. The glass needs macOS 26 (and its SDK), so `View.glass` falls back to a material. The tint is a fill under the glass: macOS drops `Glass.tint` in windows that aren't active.
 
-The wave in the fan bar stands still on purpose. A moving one would make macOS redraw the window at the display's refresh rate. For the same reason nothing animates between two readings; only a click does. `HistoryChart` draws the time charts in one `Canvas`, because Swift Charts took most of the dashboard's CPU time.
+The wave in the fan bar stands still on purpose. A moving one would make macOS redraw the window at the display's refresh rate. For the same reason numbers and bars don't animate between two readings; only a click does, and the card when it changes color. `HistoryChart` draws the time charts in one `Canvas`, because Swift Charts took most of the dashboard's CPU time.
 
-`Scripts/render.sh [folder] [language]` draws every screen with made-up readings (compiled with `-DRENDER`), without opening a window. Glass can't be drawn off screen, so it shows the material instead. The README images come from it.
+`Scripts/render.sh [folder] [language]` draws every screen with made-up readings (compiled with `-DRENDER`), without opening a window. Glass can't be drawn off screen, so it shows the material instead. `Scripts/readme_images.sh` uses it to redraw the README images in both languages.
 
 ### Staying lightweight
 
@@ -104,8 +104,9 @@ A menu bar utility runs all day, so every idle cycle counts:
 
 - **One published value per cycle.** `SensorMonitor` publishes a single `Snapshot` instead of many properties, so views re-render once per reading.
 - **Adaptive polling.** 5 s when only the menu bar is visible, 2 s with the dashboard open or a stress test running. Timers have a tolerance so macOS can coalesce wake-ups.
-- **The dashboard draws nothing while hidden.** SwiftUI keeps a closed `Window` alive, and Swift Charts kept redrawing every 2 s in the background (about 3% CPU and 180 MB). `WindowState` tracks the window's visibility (close, occlusion, key status) and swaps the content for `Color.clear` while it isn't visible.
-- **The menu bar item only redraws when its text changes.** The label content is `Equatable`; every redraw makes macOS re-render the status item as a bitmap for every display.
+- **The dashboard draws nothing while hidden.** SwiftUI keeps a closed `Window` alive, and without this the charts would keep redrawing in the background. `WindowState` tracks the window's visibility (close, occlusion, key status) and swaps the content for `Color.clear` while it isn't visible.
+- **Charts are one `Canvas` each.** Together with leaving out implicit animations, that took the open dashboard from 10–19% CPU and 262 MB to 2.4% and 53 MB on the M5 Max. Those animations also ran in the *closed* menu bar panel, which SwiftUI keeps alive as well.
+- **The menu bar item only redraws when its text or graphs change.** The label content is `Equatable`; every redraw makes macOS re-render the status item as a bitmap for every display.
 - **Battery data is read key by key** with `IORegistryEntryCreateCFProperty` instead of copying the battery's whole property dictionary.
 - **Metal is loaded only during a GPU test** and released afterwards.
 

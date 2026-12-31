@@ -20,7 +20,8 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 ### Added
 
-- `Scripts/render.sh` draws every screen to PNG files with made-up readings, without opening a window.
+- `Scripts/render.sh` draws every screen to PNG files with made-up readings, without opening a window, and `Scripts/readme_images.sh` redraws the README images with it.
+- The Dutch README is now as complete as the English one, with Dutch screenshots.
 
 ## [1.2.0] - 2026-11-08
 

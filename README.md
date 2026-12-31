@@ -51,6 +51,11 @@ It was born out of a simple question — *"why pay $10 for a fan app when we can
 
 ## Features
 
+**At a glance**
+- **A card that takes on the color of the heat**: blue when it's cool, orange when it warms up, red when it runs hot. The waving bar on it is the fan speed, and the profiles are buttons below it.
+- The same card sits in the **menu bar panel** and in the **dashboard**, which has five tabs: Overview, Activity, Fans, Test and Settings.
+- **Liquid Glass** on macOS 26 and later, in light and dark mode.
+
 **Fan control**
 - **Five profiles**: *macOS* (Apple's own control), *Balanced*, *Performance*, *Maximum* and *Custom*.
 - **Custom curve editor** with a takeover threshold and three curve points, previewed live on a chart.
@@ -72,7 +77,7 @@ It was born out of a simple question — *"why pay $10 for a fan app when we can
 **Stress test & benchmark**
 - Loads the CPU (all cores), the GPU (Metal compute) or both, for 1, 3 or 10 minutes or until you stop it.
 - Live CPU score (GFLOPS) and GPU score (TFLOPS), temperature, fan speed and power.
-- Results table with **thermal throttling**: how much lower the score was at the end than at the start. Run the same test with different profiles to see what your fan settings are worth.
+- Results with **thermal throttling**: how much lower the score was at the end than at the start. Run the same test with different profiles to see what your fan settings are worth.
 
 **Built to stay out of the way**
 - About **1% CPU and 40 MB** while running in the menu bar; the background service uses **~0.2% CPU and under 2 MB**. See [Resource usage](#resource-usage).
@@ -89,7 +94,7 @@ It was born out of a simple question — *"why pay $10 for a fan app when we can
 | MacBook Air (no fans) | 🔵 Monitoring, power and stress test only |
 | Intel Macs | ❌ Not supported (different SMC layout) |
 
-Requires **macOS 15 Sequoia or later** and an **Apple Silicon** Mac. Developed on macOS 27.
+Requires **macOS 15 Sequoia or later** and an **Apple Silicon** Mac. The glass look needs macOS 26 or later; on macOS 15 you get a regular translucent material. Developed on macOS 27.
 
 ## Installation
 
@@ -105,6 +110,8 @@ Requires **macOS 15 Sequoia or later** and an **Apple Silicon** Mac. Developed o
      ```
 4. In the dashboard, click **Install** and enter your password. This installs the background service that controls the fans (see [How it works](#how-it-works)). Without it, SMC Fan can only monitor.
 5. Optional: enable **Open SMC Fan at login** under **Settings** in the dashboard.
+
+**Updating**: replace the app with the new version and open it. If the dashboard then shows **Update**, click it once so the background service gets the new version too.
 
 Every release lists a SHA-256 checksum, so you can verify the download with `shasum -a 256 SMC-Fan-*.zip`.
 
@@ -122,9 +129,19 @@ git clone https://github.com/joellopulalan-coder/SMC.git && cd SMC
 ./build.sh install
 ```
 
-This builds `build/SMC Fan.app` and the `build/smcfan` command-line tool, and copies the app to `/Applications`. Building from source sidesteps Gatekeeper entirely.
+This builds `build/SMC Fan.app` and the `build/smcfan` command-line tool, and copies the app to `/Applications`. Building from source sidesteps Gatekeeper entirely. For the glass look you need the macOS 26 SDK or newer (Xcode 26 or its Command Line Tools); with an older one the app builds fine, without glass.
 
 ## Using SMC Fan
+
+Click the icon in the menu bar for the panel, and **Open dashboard** for everything else:
+
+| Tab | What you find there |
+|---|---|
+| **Overview** | the main card, load per core, temperatures, fan speed and power |
+| **Activity** | which apps the load comes from |
+| **Fans** | the profiles and the fan curve |
+| **Test** | the stress test and its results |
+| **Settings** | what the menu bar shows, the background service, and opening at login |
 
 ### Profiles
 
@@ -140,11 +157,13 @@ Percentages are between the fan's minimum and maximum speed (on the M5 Max: 2,31
 
 While cooling down, the fans ramp from the first curve point back to their minimum speed between the takeover and release temperatures (the dashed line in the curve chart), and below the release temperature macOS takes over again.
 
-<p align="center"><img src="docs/images/profile.jpg" width="700" alt="Profile and curve editor"></p>
+Pick **Custom** to set the threshold and the three points yourself, with sliders in the **Fans** tab.
+
+<p align="center"><img src="docs/images/profile.jpg" width="760" alt="The Fans tab with the fan curve"></p>
 
 ### Load
 
-The **Load** block shows one bar per CPU core, grouped by core type and, within a type, by cluster. Hover over a bar to see the core number and its load. Below it is the GPU's utilization and a chart with the average load per core type over time.
+The **Load** card in the Overview shows one bar per CPU core, grouped by core type and, within a type, by cluster. Hover over a bar to see the core number and its load. Below it is the GPU's utilization — the share of time it had work, not how much of its power is used — and a chart with the average load per core type over time.
 
 <p align="center"><img src="docs/images/load.jpg" width="760" alt="Per-core load"></p>
 
@@ -178,9 +197,11 @@ The list is only measured while the dashboard is visible, so it costs nothing wh
   <img src="docs/images/menu-hot.jpg" width="250" alt="Menu bar panel during a stress test">
 </p>
 
-The main card takes on the color of the heat: blue below 60 °C, orange from 60 °C, red from 80 °C. The waving bar is the fan speed, and the buttons below it switch profiles.
+The main card is blue below 60 °C, orange from 60 °C and red from 80 °C, based on the hottest CPU or GPU sensor. The bar runs from standing still to the fans' highest speed, and the buttons below it switch profiles.
 
-Choose what appears next to the icon in **Dashboard → Settings**. The icon itself tells you what's going on:
+Choose what appears next to the icon in **Dashboard → Settings**. <p align="center"><img src="docs/images/settings.jpg" width="760" alt="The Settings tab"></p>
+
+The icon itself tells you what's going on:
 
 | Icon | Meaning |
 |---|---|
@@ -197,9 +218,9 @@ When your Mac is plugged in but the battery is discharging *and* the Mac draws m
 
 ### Stress test
 
-Choose CPU, GPU or both and a duration, then press **Start test**. Afterwards a row is added to the results table (the last 10 are kept):
+Choose CPU, GPU or both and a duration, then press **Start test**. Afterwards the run is added to the results (the last 10 are kept):
 
-<p align="center"><img src="docs/images/stress.jpg" width="700" alt="Stress test results"></p>
+<p align="center"><img src="docs/images/stress.jpg" width="760" alt="Stress test results"></p>
 
 - **Score**: the average during seconds 3–10 of the test.
 - **Percentage**: how much lower the score was during the last 20% of the test — that's thermal throttling. Example from the M5 Max: CPU −15% after one minute on *Performance*.
@@ -263,7 +284,7 @@ Fan 1  2498 rpm  (target 2502, range 2317-7826)  macOS
 
 ## Resource usage
 
-Measured on a 14" M5 Max running macOS 27, with two displays:
+Measured on a 14" M5 Max running macOS 27, with an external 6K display:
 
 | | CPU | Memory |
 |---|---|---|
@@ -271,7 +292,7 @@ Measured on a 14" M5 Max running macOS 27, with two displays:
 | App, dashboard open | ~2.5% | ~55 MB |
 | Background service | ~0.2% | < 2 MB |
 
-How it stays light: the dashboard draws nothing while it's closed or fully covered; sensors are read every 5 s when only the menu bar is visible (2 s with the dashboard open); the menu bar item only redraws when its text actually changes; SMC key metadata is cached; and Metal is only loaded while a GPU test runs.
+How it stays light: the dashboard draws nothing while it's closed or fully covered; sensors are read every 5 s when only the menu bar is visible (2 s with the dashboard open); the menu bar item only redraws when its text or graphs actually change; charts are drawn in one go, and nothing animates between two readings; SMC key metadata is cached; and Metal is only loaded while a GPU test runs.
 
 ## Files on your Mac
 
