@@ -1,0 +1,160 @@
+/* German translation of SMC Fan. Keys are the English source text.
+   Run `python3 Scripts/check_localization.py` after changing strings in the app. */
+
+/* Menu bar */
+"Temperature" = "Temperatur";
+"Fan speed" = "Lüfterdrehzahl";
+"Profile (as icon)" = "Profil (als Symbol)";
+"Power draw" = "Stromverbrauch";
+"Charging / discharging" = "Laden / Entladen";
+"Battery percentage" = "Batterieladung in Prozent";
+"replaces the fan icon" = "ersetzt das Lüftersymbol";
+"+12 W, −8 W or AC" = "+12 W, −8 W oder AC";
+"Fan %@" = "Lüfter %@";
+"Stress test %@" = "Stresstest %@";
+"Stop" = "Stoppen";
+"Profile" = "Profil";
+"Install the background service to control the fans." = "Installiere den Hintergrunddienst, um die Lüfter zu steuern.";
+"Open dashboard" = "Dashboard öffnen";
+"Quit" = "Beenden";
+"Quits the app. The background service keeps controlling the fans." = "Beendet die App. Der Hintergrunddienst steuert die Lüfter weiter.";
+"charging %@" = "lädt mit %@";
+"discharging %@" = "entlädt mit %@";
+"on adapter" = "am Netzteil";
+"System" = "System";
+"Adapter" = "Netzteil";
+"max %@" = "max. %@";
+"Battery" = "Batterie";
+"Adapter can't keep up" = "Netzteil liefert zu wenig";
+"The battery adds %@ on top of the %@ adapter." = "Die Batterie liefert %1$@ zusätzlich zum Netzteil mit %2$@.";
+"The battery adds %@." = "Die Batterie liefert %@ zusätzlich.";
+
+/* Profiles */
+"Balanced" = "Ausgewogen";
+"Performance" = "Leistung";
+"Maximum" = "Maximal";
+"Custom" = "Angepasst";
+"Apple controls the fans. Quiet, but the chip is allowed to run hot." = "Apple steuert die Lüfter. Leise, aber der Chip darf heiß werden.";
+"Quiet during light work; ramps up from 65 °C, full speed at 85 °C." = "Leise bei geringer Last; ab 65 °C zunehmend schneller, volle Drehzahl bei 85 °C.";
+"Steps in at 55 °C and cools aggressively. Less throttling, more noise." = "Greift schon bei 55 °C ein und kühlt kräftig. Weniger Drosselung, dafür lauter.";
+"Both fans at maximum speed, all the time." = "Beide Lüfter dauerhaft mit maximaler Drehzahl.";
+"Your own takeover threshold and curve." = "Eigene Übernahmetemperatur und Lüfterkurve.";
+"Couldn't save the profile. Is the background service installed?" = "Das Profil konnte nicht gesichert werden. Ist der Hintergrunddienst installiert?";
+
+/* Background service */
+"Background service not installed" = "Hintergrunddienst nicht installiert";
+"Update available for the background service" = "Update für den Hintergrunddienst verfügbar";
+"Background service stopped" = "Hintergrunddienst gestoppt";
+"Background service running" = "Hintergrunddienst aktiv";
+"Installation files are missing from the app." = "In der App fehlen Installationsdateien.";
+"Couldn't change open at login: %@" = "„Bei der Anmeldung öffnen“ konnte nicht geändert werden: %@";
+"Unknown error" = "Unbekannter Fehler";
+"Background service" = "Hintergrunddienst";
+"The service is still running, but this app has a newer version. Updating asks for your password." = "Der Dienst läuft noch, aber diese App enthält eine neuere Version. Zum Aktualisieren wird dein Passwort benötigt.";
+"Without the background service, SMC Fan can only watch, not control the fans." = "Ohne den Hintergrunddienst kann SMC Fan die Lüfter nur überwachen, nicht steuern.";
+"Update" = "Aktualisieren";
+"Install" = "Installieren";
+"Remove" = "Entfernen";
+"Restart" = "Neu starten";
+"The service runs as root in the background, also when this app is closed, and starts automatically at boot. When it stops or is removed, the fans go back to macOS." = "Der Dienst läuft als root im Hintergrund, auch wenn diese App geschlossen ist, und startet automatisch beim Systemstart. Wenn er stoppt oder entfernt wird, steuert macOS wieder die Lüfter.";
+"Open SMC Fan at login" = "SMC Fan bei der Anmeldung öffnen";
+
+/* Main card */
+"Running cool" = "Schön kühl";
+"Warming up" = "Wird warm";
+"Running hot" = "Läuft heiß";
+"fans off" = "Lüfter aus";
+
+/* Tabs */
+"Section" = "Bereich";
+"Overview" = "Übersicht";
+"Fans" = "Lüfter";
+"Settings" = "Einstellungen";
+"Sort by" = "Sortieren nach";
+
+/* Dashboard */
+"not charging" = "lädt nicht";
+"Power" = "Energie";
+"Stress test" = "Stresstest";
+"Menu bar" = "Menüleiste";
+"average %@" = "Durchschnitt %@";
+"macOS in control" = "macOS steuert";
+"takeover %@" = "Übernahme ab %@";
+"total power draw" = "Gesamtverbrauch";
+"%@ adapter" = "Netzteil %@";
+"not connected" = "nicht verbunden";
+"charging at %@" = "lädt mit %@";
+"on battery" = "Batteriebetrieb";
+
+/* Stress test */
+"1 min" = "1 Min.";
+"3 min" = "3 Min.";
+"10 min" = "10 Min.";
+"Until stopped" = "Unbegrenzt";
+"CPU + GPU" = "CPU + GPU";
+"Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat. Run the same test with different fan profiles to compare them." = "Lastet CPU und/oder GPU voll aus und misst, wie viel Leistung dein Mac durch Hitze verliert. Führe denselben Test mit verschiedenen Lüfterprofilen aus, um sie zu vergleichen.";
+"Duration" = "Dauer";
+"Start test" = "Test starten";
+"GPU test unavailable (Metal couldn't start)." = "GPU-Test nicht verfügbar (Metal konnte nicht gestartet werden).";
+"Running for %@" = "Laufzeit %@";
+"CPU score" = "CPU-Wert";
+"GPU score" = "GPU-Wert";
+"%@ cores at full load" = "%@ Kerne ausgelastet";
+"Hottest sensor" = "Heißester Sensor";
+"fans %@" = "Lüfter %@";
+"battery adds %@" = "Batterie liefert %@";
+"adapter keeps up" = "Netzteil reicht aus";
+"Results" = "Ergebnisse";
+"Clear" = "Löschen";
+"Test" = "Test";
+"Max" = "Max.";
+"Avg." = "Ø";
+"Shortfall" = "Defizit";
+"Score = average over the first seconds. The percentage is how much lower the score was at the end (thermal throttling)." = "Wert = Durchschnitt der ersten Sekunden. Der Prozentsatz gibt an, wie viel niedriger der Wert am Ende war (thermische Drosselung).";
+
+/* Menu bar settings */
+"Choose what appears next to the icon in the menu bar." = "Wähle, was neben dem Symbol in der Menüleiste erscheint.";
+"Warn when the adapter can't keep up" = "Warnen, wenn das Netzteil zu wenig liefert";
+"Warning icon plus the shortfall, e.g. −8 W, as soon as the battery helps out while plugged in" = "Warnsymbol und Defizit, z. B. −8 W, sobald die Batterie trotz angeschlossenem Netzteil aushilft";
+
+/* Load */
+"Load" = "Auslastung";
+"Super cores" = "Super-Kerne";
+"Performance cores" = "Performance-Kerne";
+"Efficiency cores" = "Effizienz-Kerne";
+"%@ cores" = "%@ Kerne";
+"%@ CPU cores" = "%@ CPU-Kerne";
+"%@-core GPU" = "%@-Core GPU";
+"CPU load" = "CPU-Auslastung";
+"GPU load" = "GPU-Auslastung";
+"Share of time the GPU had work, not how much of its power is used: at light load it runs at a low clock, so even drawing the desktop on large or high-refresh displays can keep it busy most of the time." = "Anteil der Zeit, in der die GPU Arbeit hatte, nicht, wie viel ihrer Leistung genutzt wird: Bei geringer Last läuft sie mit niedrigem Takt, daher kann schon das Darstellen des Schreibtischs auf großen Displays oder Displays mit hoher Bildwiederholrate sie die meiste Zeit beschäftigen.";
+
+/* Activity */
+"Activity" = "Aktivität";
+"Measuring…" = "Messung läuft …";
+"%@ processes" = "%@ Prozesse";
+"Sent work to the GPU in the last seconds" = "Hat in den letzten Sekunden die GPU genutzt";
+"Other system processes" = "Andere Systemprozesse";
+"CPU: 100%% is one full core (%@ cores in total). Power is the energy macOS attributes to each process. GPU marks apps that sent work to the GPU in the last seconds; macOS doesn't report a reliable GPU percentage per app. Processes of other users and the system can only be read as a total." = "CPU: 100%% entspricht einem voll ausgelasteten Kern (%@ Kerne insgesamt). Energie ist der Verbrauch, den macOS dem jeweiligen Prozess zuordnet. „GPU“ kennzeichnet Apps, die in den letzten Sekunden die GPU genutzt haben; macOS liefert keinen verlässlichen GPU-Prozentwert pro App. Prozesse anderer Benutzer und des Systems lassen sich nur als Summe auslesen.";
+"CPU graph" = "CPU-Diagramm";
+"GPU graph" = "GPU-Diagramm";
+"mini chart of the last minute or so" = "Minidiagramm, etwa die letzte Minute";
+
+/* Fan curve */
+"now %@" = "jetzt %@";
+"macOS controls the fans" = "macOS steuert die Lüfter";
+"Take over from" = "Übernahme ab";
+"back to macOS below %@" = "unter %@ übernimmt macOS wieder";
+"Point %@" = "Punkt %@";
+
+/* Updates */
+"Updates" = "Updates";
+"Installed version" = "Installierte Version";
+"Checking…" = "Suche läuft …";
+"You have the newest version" = "Auf dem neuesten Stand";
+"Couldn't check for updates" = "Suche nach Updates fehlgeschlagen";
+"Version %@ is available" = "Version %@ ist verfügbar";
+"Download" = "Herunterladen";
+"Check now" = "Jetzt suchen";
+"Check for updates automatically" = "Automatisch nach Updates suchen";
+"Asks GitHub for the newest version, at most once a day. While this is off, the app makes no connections by itself." = "Fragt bei GitHub nach der neuesten Version, höchstens einmal am Tag. Ist diese Option deaktiviert, stellt die App von sich aus keine Verbindungen her.";

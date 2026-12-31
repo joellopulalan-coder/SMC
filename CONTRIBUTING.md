@@ -44,7 +44,7 @@ This covers the parts where a mistake matters most: the fan curve and config fil
 
 ### Looking at the UI
 
-`Scripts/render.sh [folder] [language]` draws every screen to PNG files with made-up readings, without opening a window — handy for checking a change in light, dark, narrow and Dutch in ten seconds. Two things it can't show: real Liquid Glass and how the app behaves, so also look at the running app. Run `Scripts/readme_images.sh` when the README images should change.
+`Scripts/render.sh [folder] [language]` draws every screen to PNG files with made-up readings, without opening a window — handy for checking a change in light, dark, narrow and any language in ten seconds. Two things it can't show: real Liquid Glass and how the app behaves, so also look at the running app. Run `Scripts/readme_images.sh` when the README images should change.
 
 The shared look lives in `App/Theme.swift`. Keep glass to the main card and the tab bar, don't animate values between readings, and use white instead of `.primary` on the colored card (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#the-look)).
 
@@ -75,7 +75,8 @@ Text(tr("Fan %@", "\(fan.id + 1)"))
 
 1. Copy `Resources/nl.lproj` to `Resources/<code>.lproj` (for example `de.lproj`) and translate both files in it.
 2. Add the code to `CFBundleLocalizations` in `Resources/Info.plist`.
-3. Run the check, build, and test with:
+3. Run the check, and look for texts that are cut off in `Scripts/render.sh build/screens de`: the tabs, the profile names and the narrow menu bar panel have the least room.
+4. Build, and try it with:
    ```bash
    open -n "build/SMC Fan.app" --args -AppleLanguages "(de)"
    ```

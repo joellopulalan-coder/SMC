@@ -71,7 +71,7 @@ Het begon met een simpele vraag — *"waarom $10 betalen voor een fan-app als we
 
 **Licht en onopvallend**
 - Ongeveer **1% CPU en 40 MB** in de menubalk; de achtergronddienst gebruikt **~0,2% CPU en minder dan 2 MB**.
-- In het **Engels en Nederlands**, volgens de taal van macOS.
+- In het **Engels, Nederlands, Duits, Frans en Spaans**, volgens de taal van macOS. De laatste drie zijn nog niet nagekeken door iemand die de taal van huis uit spreekt.
 - Een command-line tool (`smcfan`) voor status, scripts en hardware-rapporten.
 
 ## Geschikt voor
