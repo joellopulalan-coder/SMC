@@ -24,11 +24,13 @@ enum Render {
             let heat: Heat = tab == .test ? .hot : tab == .overview ? .warm : .cool
             save(DashboardView(), CGSize(width: 1080, height: height), heat, true, folder.appending(path: "dashboard-\(tab.rawValue).png"))
         }
+        HelperManager.shown = .notInstalled
         for tab in [DashboardTab.fans, .test, .settings] { // without fans, .fans falls back to the overview
             UserDefaults.standard.set(tab.rawValue, forKey: "dashboardTab")
             save(DashboardView(), CGSize(width: 1080, height: 844), .warm, true, folder.appending(path: "fanless-\(tab.rawValue).png"), fanless: true)
         }
         save(MenuBarView(), CGSize(width: 340, height: 0), .warm, true, folder.appending(path: "fanless-menu.png"), fanless: true)
+        HelperManager.shown = .running
         UserDefaults.standard.set("overview", forKey: "dashboardTab")
         save(DashboardView(), CGSize(width: 1080, height: 940), .cool, false, folder.appending(path: "dashboard-overview-light.png"))
         save(DashboardView(), CGSize(width: 720, height: 900), .cool, true, folder.appending(path: "dashboard-narrow.png"))
