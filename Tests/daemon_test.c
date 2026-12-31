@@ -8,7 +8,8 @@ static int failures;
 
 // A made-up SMC with two fans, instead of Core/smc.c. refuse_writes makes it reject every write.
 static bool refuse_writes;
-static double fan_mode[2], fan_target[2];
+static int refuse_next; // or only this many
+static double fan_mode[2], fan_target[2], force_test;
 
 kern_return_t smc_open(void) { return kIOReturnSuccess; }
 void smc_close(void) {}
@@ -21,11 +22,14 @@ bool smc_read_double(const char *key, double *out) {
     if (!strcmp(key + 2, "Mn")) *out = 2000;
     else if (!strcmp(key + 2, "Mx")) *out = 7000;
     else if (!strcmp(key + 2, "md")) *out = fan_mode[key[1] - '0'];
+    else if (!strcmp(key, "Ftst")) *out = force_test;
     else return false;
     return true;
 }
 
 bool smc_write_u8(const char *key, uint8_t v) {
+    if (refuse_next > 0) { refuse_next--; return false; }
+    if (!refuse_writes && !strcmp(key, "Ftst")) { force_test = v; return true; }
     if (refuse_writes || strcmp(key + 2, "md")) return false;
     fan_mode[key[1] - '0'] = v;
     return true;
@@ -175,6 +179,17 @@ static void test_control(void) {
     CHECK(!release_all());
     fan_mode[1] = 0;
     refuse_writes = false;
+
+    // Stopping: no next round, so it tries again by itself.
+    fan_mode[0] = fan_mode[1] = 1;
+    refuse_next = 3;
+    CHECK(release_for_good() && fan_mode[0] == 0 && fan_mode[1] == 0);
+
+    // Older Macs: also undo the force test left on by an instance that crashed.
+    has_ftst = true;
+    force_test = 1;
+    CHECK(release_all() && force_test == 0);
+    has_ftst = false;
 }
 
 int main(void) {

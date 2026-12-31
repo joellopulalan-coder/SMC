@@ -191,8 +191,22 @@ static bool is_automatic(int fan) {
 static bool release_all(void) {
     bool ok = true;
     for (int f = 0; f < n_fans; f++) ok &= set_manual(f, false) || is_automatic(f);
-    if (ftst_set && smc_write_u8("Ftst", 0)) ftst_set = false;
-    return ok && !ftst_set;
+    // Read it back: a previous instance that crashed may have left it on.
+    double ftst = 0;
+    if (has_ftst && (ftst_set || (smc_read_double("Ftst", &ftst) && ftst != 0))) {
+        if (smc_write_u8("Ftst", 0)) ftst_set = false;
+        else ok = false;
+    }
+    return ok;
+}
+
+// For when no next round follows: keeps trying for about 3 seconds.
+static bool release_for_good(void) {
+    for (int i = 0; i < 15; i++) {
+        if (release_all()) return true;
+        usleep(200000);
+    }
+    return false;
 }
 
 typedef struct {
@@ -337,9 +351,9 @@ static int control_loop(const char *config_path) {
         sleep(INTERVAL_S);
     }
     // Explicitly here, while the SMC connection is still open (main closes it afterwards).
-    release_all();
-    if (live) printf("\nFans handed back to macOS.\n");
-    else fprintf(stderr, "smcfan daemon stopped, fans handed back to macOS.\n");
+    const char *result = release_for_good() ? "fans handed back to macOS" : "but the SMC refuses to hand back the fans";
+    if (live) printf("\nStopped, %s.\n", result);
+    else fprintf(stderr, "smcfan daemon stopped, %s.\n", result);
     return 0;
 }
 
@@ -365,7 +379,10 @@ int main(int argc, char **argv) {
     } else if (!strcmp(cmd, "daemon") && argc > 2) {
         rc = control_loop(argv[2]);
     } else if (!strcmp(cmd, "auto")) {
-        release_all();
+        if (!release_for_good()) {
+            fprintf(stderr, "The SMC refuses to hand back the fans (this needs sudo).\n");
+            rc = 1;
+        }
         print_status();
     } else {
         fprintf(stderr, "Usage: %s [status | keys [prefix] | run | daemon <config> | auto | version]\n", argv[0]);

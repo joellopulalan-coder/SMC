@@ -84,6 +84,9 @@ struct UpdateTests {
         answer = (Data("{\"tag_name\": \"v1.3.0\"}".utf8), 200)
         updates.check()
         check(requests.count == 5 && updates.available == nil && updates.status == .upToDate, "the button works while off")
+        answer = (Data("{\"tag_name\": \"v1.4.0\"}".utf8), 200)
+        updates.check()
+        check(updates.available == "1.4.0" && defaults.string(forKey: "updateLatestVersion") == nil, "off keeps nothing")
     }
 
     static func lateAnswer() {

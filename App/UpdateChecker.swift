@@ -76,7 +76,7 @@ final class UpdateChecker: ObservableObject {
     }
 
     private func found(_ version: String?) {
-        defaults.set(version, forKey: Self.latestKey)
+        defaults.set(enabled ? version : nil, forKey: Self.latestKey) // off: only for as long as the app runs
         if available != version { available = version }
     }
 
