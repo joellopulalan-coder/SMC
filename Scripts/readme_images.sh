@@ -25,7 +25,7 @@ for lang in en nl; do
     save "$from/menu-warm.png" "$to/menu-warm.jpg" 912
     save "$from/menu-hot.png" "$to/menu-hot.jpg" 1204
     # Only the Load card
-    sips -c 740 1060 --cropOffset 518 30 "$from/dashboard-overview.png" --out "$from/load.png" >/dev/null
-    save "$from/load.png" "$to/load.jpg" 1060
+    sips -c 744 1048 --cropOffset 516 30 "$from/dashboard-overview.png" --out "$from/load.png" >/dev/null
+    save "$from/load.png" "$to/load.jpg" 1048
 done
 echo "README images updated"
