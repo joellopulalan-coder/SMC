@@ -17,6 +17,7 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 - M3 and M4 Macs, based on reports from other projects and **not tested on such a Mac yet**:
   - The app no longer says SMC Fan controls the fans while macOS does (mode 3), and the service no longer reports a failure when it hands them back.
   - After sleep, the service unlocks the fans again. If the Mac keeps refusing, it leaves them to macOS and tries again a minute later.
+- If the Mac accepts manual mode but refuses the speed, the service gives that fan back to macOS instead of leaving it at its old speed.
 - CPU and GPU sensors of cores that were asleep when the app or service started are no longer ignored. On some Macs the service could react to heat too late because of that.
 
 ## [1.4.0] - 2026-12-31
