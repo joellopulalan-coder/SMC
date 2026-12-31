@@ -7,7 +7,7 @@ SMC Fan installs one root process: `/Library/PrivilegedHelperTools/smcfand`, sta
 The daemon:
 
 - only **writes** fan keys to the SMC (`F*md`/`F*Md` mode, `F*Tg` target speed, and `Ftst` on older Macs);
-- **reads** one config file, `/Library/Application Support/SMCFan/config`, which the logged-in user may write. Only `mode`, `takeover`, `release` and up to eight `point` lines are recognized; lines are read with a fixed-size buffer and parsed with bounded `sscanf` formats. Anything else is ignored, including values that aren't finite numbers;
+- **reads** one config file, `/Library/Application Support/SMCFan/config`, which the logged-in user may write. It must be a regular file of at most 4 KB. Only `mode`, `takeover`, `release` and up to eight `point` lines are recognized; it is read into a fixed-size buffer and parsed with bounded `sscanf` formats. Anything else is ignored, including values that aren't finite numbers;
 - opens no network connections and accepts no other input.
 
 The worst a malicious edit of the config file can do is choose fan speeds — something the user can already do through the app. Apple's thermal protection keeps working regardless.

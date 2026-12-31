@@ -97,7 +97,16 @@ static void read_group(char keys[][5], int n, double *avg, double *max) {
 
 // Reads path into c; a missing or invalid file leaves c unchanged.
 static bool load_config(const char *path, Config *c) {
-    FILE *fp = fopen(path, "r");
+    // The user owns this file and could put anything there: only read a normal file of a sane size,
+    // so a device or a pipe can't keep the daemon from handing back the fans.
+    char text[4096];
+    struct stat st;
+    int fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) return false;
+    ssize_t len = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size <= (off_t)sizeof text
+                      ? read(fd, text, sizeof text) : -1;
+    close(fd);
+    FILE *fp = len > 0 ? fmemopen(text, (size_t)len, "r") : NULL;
     if (!fp) return false;
     Config next = *c;
     next.n = 0;
@@ -171,9 +180,50 @@ static bool set_target(int fan, double pct) {
     return smc_write_float(ktg, (float)(mn + pct * (mx - mn)));
 }
 
-static void release_all(void) {
-    for (int f = 0; f < n_fans; f++) set_manual(f, false);
+static bool is_automatic(int fan) {
+    char k[5];
+    double mode;
+    fan_key(k, fan, mode_suffix);
+    return smc_read_double(k, &mode) && mode == 0;
+}
+
+// Hands all fans back to macOS. False if one is still in manual mode because the SMC refused.
+static bool release_all(void) {
+    bool ok = true;
+    for (int f = 0; f < n_fans; f++) ok &= set_manual(f, false) || is_automatic(f);
     if (ftst_set && smc_write_u8("Ftst", 0)) ftst_set = false;
+    return ok && !ftst_set;
+}
+
+typedef struct {
+    double smooth;
+    bool manual;       // smcfan wants control
+    bool held;         // the fans may still be in manual mode
+    bool write_failed; // already reported
+} Control;
+
+// One round of the control loop: hot is the hottest sensor. Returns the fan percentage (0..1).
+static double control_step(const Config *c, Control *s, double hot, bool log) {
+    s->smooth = s->smooth == 0 ? hot : s->smooth + SMOOTHING * (hot - s->smooth);
+    bool want = c->mode == MODE_MAX ||
+                (c->mode == MODE_CURVE && s->smooth >= (s->manual ? c->release : c->takeover));
+    double pct = c->mode == MODE_MAX ? 1.0 : curve_pct(c, s->smooth);
+    if (want && !s->manual && log) fprintf(stderr, "%.1f °C: taken over\n", s->smooth);
+    s->manual = want;
+
+    bool ok = true;
+    if (want) {
+        // Set again every round: after sleep/wake the SMC may fall back to automatic.
+        s->held = true;
+        for (int f = 0; f < n_fans; f++) ok &= set_manual(f, true) && set_target(f, pct);
+    } else if (s->held) {
+        ok = release_all(); // when refused, tried again next round
+        s->held = !ok;
+        if (ok && log) fprintf(stderr, "%.1f °C: back to macOS\n", s->smooth);
+    }
+    if (!ok && !s->write_failed) fprintf(stderr, "The SMC refuses writes to the fans.\n");
+    s->write_failed = !ok;
+    return pct;
 }
 
 static void print_status(void) {
@@ -250,12 +300,10 @@ static int control_loop(const char *config_path) {
     signal(SIGTERM, on_signal);
     signal(SIGHUP, on_signal); // terminal tab closed
     // Start from a known state: a previous instance may have left the fans in manual mode.
-    release_all();
+    Control control = {.held = !release_all()};
 
     Config cfg = DEFAULT_CONFIG;
     ConfigStamp loaded = {0};
-    bool manual = false, write_failed = false;
-    double smooth = 0;
     bool live = config_path == NULL;
 
     if (live)
@@ -278,29 +326,11 @@ static int control_loop(const char *config_path) {
         double cavg, cmax, gavg, gmax;
         read_group(cpu_keys, n_cpu, &cavg, &cmax);
         read_group(gpu_keys, n_gpu, &gavg, &gmax);
-        double hot = fmax(cmax, gmax);
-        smooth = smooth == 0 ? hot : smooth + SMOOTHING * (hot - smooth);
-
-        bool want = cfg.mode == MODE_MAX ||
-                    (cfg.mode == MODE_CURVE && (manual ? smooth >= cfg.release : smooth >= cfg.takeover));
-        double pct = cfg.mode == MODE_MAX ? 1.0 : curve_pct(&cfg, smooth);
-
-        if (want) {
-            // Set again every round: after sleep/wake the SMC may fall back to automatic.
-            bool ok = true;
-            for (int f = 0; f < n_fans; f++) ok &= set_manual(f, true) && set_target(f, pct);
-            if (!ok && !write_failed) fprintf(stderr, "The SMC refuses writes to the fans.\n");
-            write_failed = !ok;
-        } else if (manual) {
-            release_all();
-        }
-        if (want != manual && !live)
-            fprintf(stderr, "%.1f °C: %s\n", smooth, want ? "taken over" : "back to macOS");
-        manual = want;
+        double pct = control_step(&cfg, &control, fmax(cmax, gmax), !live);
 
         if (live) {
-            printf("\r%5.1f °C (CPU %5.1f, GPU %5.1f)  ->  ", smooth, cmax, gmax);
-            if (manual) printf("%3.0f%%   ", pct * 100);
+            printf("\r%5.1f °C (CPU %5.1f, GPU %5.1f)  ->  ", control.smooth, cmax, gmax);
+            if (control.manual) printf("%3.0f%%   ", pct * 100);
             else printf("macOS  ");
             fflush(stdout);
         }

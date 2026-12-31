@@ -12,6 +12,7 @@ struct UpdateTests {
     static func main() {
         versions()
         checker()
+        lateAnswer()
         print(failures == 0 ? "updates: all checks passed" : "updates: \(failures) checks failed")
         exit(failures == 0 ? 0 : 1)
     }
@@ -36,7 +37,7 @@ struct UpdateTests {
     }
 
     static func checker() {
-        let suite = CommandLine.arguments[1] // a settings file of its own, removed by test.sh
+        let suite = CommandLine.arguments[1] // a settings file in the temporary folder of test.sh
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         var requests: [URLRequest] = []
@@ -77,10 +78,34 @@ struct UpdateTests {
 
         updates.enabled = false
         check(updates.available == nil && make("1.3.0").available == nil, "off forgets the result")
+        check(updates.status == .idle, "off doesn't claim you have the newest version")
         updates.checkIfDue(now: start + 99 * 3600)
         check(requests.count == 4, "off again: no requests")
         answer = (Data("{\"tag_name\": \"v1.3.0\"}".utf8), 200)
         updates.check()
         check(requests.count == 5 && updates.available == nil && updates.status == .upToDate, "the button works while off")
+    }
+
+    static func lateAnswer() {
+        let suite = CommandLine.arguments[1] + "-late"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let release = Data("{\"tag_name\": \"v1.5.0\"}".utf8)
+        var waiting: [(Data?, Int?) -> Void] = []
+        let updates = UpdateChecker(current: "1.4.0", defaults: defaults) { waiting.append($1) }
+
+        updates.enabled = true
+        check(updates.status == .checking, "waiting for the answer")
+        updates.enabled = false
+        waiting[0](release, 200)
+        check(updates.available == nil && updates.status == .idle, "an answer after turning it off is dropped")
+
+        updates.enabled = true
+        updates.enabled = false
+        updates.enabled = true
+        waiting[1](nil, nil)
+        check(updates.status == .checking, "an older answer doesn't end the new request")
+        waiting[2](release, 200)
+        check(waiting.count == 3 && updates.available == "1.5.0", "the newest request counts")
     }
 }

@@ -4,11 +4,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 WORK=$(mktemp -d)
-SETTINGS="local.smcfan.tests.$$"
-trap 'rm -rf "$WORK"; rm -f "$HOME/Library/Preferences/$SETTINGS.plist"' EXIT
+trap 'rm -rf "$WORK"' EXIT
 
-clang -Wall -Wextra -ICore Tests/daemon_test.c Core/smc.c -framework IOKit -o "$WORK/daemon" &
+clang -Wall -Wextra -ICore Tests/daemon_test.c -framework IOKit -o "$WORK/daemon" &
 swiftc -parse-as-library -swift-version 5 App/UpdateChecker.swift Tests/UpdateTests.swift -o "$WORK/updates" &
 wait
 "$WORK/daemon"
-"$WORK/updates" "$SETTINGS"
+"$WORK/updates" "$WORK/settings"

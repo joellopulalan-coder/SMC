@@ -43,6 +43,7 @@ One binary, several roles: `status` and `keys` for anyone, and `run`, `daemon` a
    - smooth it with an exponential moving average (factor 0.3);
    - decide: take over at or above `takeover`, keep control until below `release` (hysteresis), always for `max`, never for `off`;
    - when in control, set manual mode and the target speed for every fan — every cycle, because the SMC may fall back to automatic after sleep.
+   - when it no longer wants control, hand the fans back, and try again next round if the SMC refuses.
 3. **Stop** (SIGTERM from launchd, SIGINT, SIGHUP): hand the fans back to macOS *before* closing the SMC connection.
 
 The fan percentage comes from the curve:

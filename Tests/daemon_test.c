@@ -6,6 +6,37 @@
 
 static int failures;
 
+// A made-up SMC with two fans, instead of Core/smc.c. refuse_writes makes it reject every write.
+static bool refuse_writes;
+static double fan_mode[2], fan_target[2];
+
+kern_return_t smc_open(void) { return kIOReturnSuccess; }
+void smc_close(void) {}
+uint32_t smc_key_count(void) { return 0; }
+bool smc_key_at(uint32_t index, char out[5]) { (void)index; (void)out; return false; }
+bool smc_read(const char *key, SMCValue *val) { (void)key; (void)val; return false; }
+bool smc_to_double(const SMCValue *val, double *out) { (void)val; (void)out; return false; }
+
+bool smc_read_double(const char *key, double *out) {
+    if (!strcmp(key + 2, "Mn")) *out = 2000;
+    else if (!strcmp(key + 2, "Mx")) *out = 7000;
+    else if (!strcmp(key + 2, "md")) *out = fan_mode[key[1] - '0'];
+    else return false;
+    return true;
+}
+
+bool smc_write_u8(const char *key, uint8_t v) {
+    if (refuse_writes || strcmp(key + 2, "md")) return false;
+    fan_mode[key[1] - '0'] = v;
+    return true;
+}
+
+bool smc_write_float(const char *key, float v) {
+    if (refuse_writes || strcmp(key + 2, "Tg")) return false;
+    fan_target[key[1] - '0'] = v;
+    return true;
+}
+
 #define CHECK(cond) do { if (!(cond)) { failures++; printf("%s:%d: failed: %s\n", __FILE__, __LINE__, #cond); } } while (0)
 #define NEAR(a, b) CHECK(fabs((a) - (b)) < 0.0001)
 
@@ -89,7 +120,65 @@ static void test_change_detection(void) {
     CHECK(!same_stamp(first, config_stamp(path)));
 }
 
+/// Only a normal, small file is read: anything else could keep the daemon busy forever.
+static void test_strange_files(void) {
+    Config c = DEFAULT_CONFIG;
+    unlink(path);
+    symlink("/dev/zero", path);
+    CHECK(!load_config(path, &c));
+    unlink(path);
+    mkfifo(path, 0600);
+    CHECK(!load_config(path, &c));
+    unlink(path);
+    save("mode=off\n");
+    truncate(path, 1 << 20);
+    CHECK(!load_config(path, &c));
+    CHECK(c.mode == MODE_CURVE);
+    save("");
+    load_config(path, &c);
+    CHECK(c.mode == MODE_CURVE && c.n == 3);
+}
+
+static void test_control(void) {
+    Config c = DEFAULT_CONFIG;
+    Control s = {0};
+    n_fans = 2;
+    control_step(&c, &s, 50, false);
+    CHECK(!s.manual && fan_mode[0] == 0);
+
+    for (int i = 0; i < 30; i++) control_step(&c, &s, 90, false);
+    CHECK(s.manual && fan_mode[0] == 1 && fan_mode[1] == 1);
+    NEAR(fan_target[0], 7000);
+
+    // Between release and takeover it keeps control, below release it lets go.
+    for (int i = 0; i < 30; i++) control_step(&c, &s, 62, false);
+    CHECK(s.manual && fan_mode[0] == 1);
+    for (int i = 0; i < 30; i++) control_step(&c, &s, 50, false);
+    CHECK(!s.manual && fan_mode[0] == 0 && fan_mode[1] == 0);
+
+    // The SMC refuses at the moment of handing back: keep trying until it works.
+    c.mode = MODE_MAX;
+    control_step(&c, &s, 50, false);
+    CHECK(fan_mode[0] == 1);
+    c.mode = MODE_OFF;
+    refuse_writes = true;
+    control_step(&c, &s, 50, false);
+    CHECK(fan_mode[0] == 1);
+    refuse_writes = false;
+    control_step(&c, &s, 50, false);
+    CHECK(fan_mode[0] == 0 && fan_mode[1] == 0 && !s.held && !s.write_failed);
+
+    // Refused, but macOS already controls the fans: nothing to hand back, so no error either.
+    refuse_writes = true;
+    CHECK(release_all());
+    fan_mode[1] = 1;
+    CHECK(!release_all());
+    fan_mode[1] = 0;
+    refuse_writes = false;
+}
+
 int main(void) {
+    alarm(20); // a daemon that hangs is a failure too
     const char *dir = getenv("TMPDIR");
     snprintf(path, sizeof path, "%s/smcfan-test-%d", dir ? dir : "/tmp", getpid());
     snprintf(temp_path, sizeof temp_path, "%s.new", path);
@@ -97,6 +186,8 @@ int main(void) {
     test_config();
     test_bad_config();
     test_change_detection();
+    test_strange_files();
+    test_control();
     unlink(path);
     if (failures) printf("daemon: %d checks failed\n", failures);
     else printf("daemon: all checks passed\n");

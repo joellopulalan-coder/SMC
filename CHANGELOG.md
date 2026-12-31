@@ -15,6 +15,8 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 - The background service could miss a change made within the same second as the previous one, for example the last bit of dragging a curve slider or two quick profile switches. The fans then kept following the older setting until the next change.
 - The background service ignores values in its config file that aren't finite numbers (`nan`, `inf`), which could reach the fan speed calculation.
+- When the SMC refuses to hand the fans back to macOS, the background service now keeps trying instead of leaving them at their last speed.
+- The background service only reads its config file if it is a normal, small file. A device or pipe in its place could keep it from handing back the fans.
 
 ### Changed
 

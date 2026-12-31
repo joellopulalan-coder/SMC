@@ -20,10 +20,14 @@ final class UpdateChecker: ObservableObject {
     @Published var enabled: Bool {
         didSet {
             defaults.set(enabled, forKey: Self.enabledKey)
-            if enabled { check() } else { found(nil) }
+            if enabled { return check() }
+            requestID += 1 // drops the answer of a request that is still under way
+            status = .idle
+            found(nil)
         }
     }
 
+    private var requestID = 0
     private let defaults: UserDefaults
     private let fetch: Fetch
 
@@ -52,13 +56,15 @@ final class UpdateChecker: ObservableObject {
         #if !RENDER
         guard status != .checking else { return }
         status = .checking
+        requestID += 1
+        let id = requestID
         defaults.set(now, forKey: Self.attemptKey) // failed attempts count too, or an offline Mac keeps trying
         var request = URLRequest(url: Self.endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("SMC-Fan", forHTTPHeaderField: "User-Agent") // the default one names the macOS version
         request.setValue("en", forHTTPHeaderField: "Accept-Language") // and this one the user's languages
         fetch(request) { [weak self] data, code in
-            guard let self else { return }
+            guard let self, id == requestID else { return }
             guard code == 200, let data, let version = Self.version(inRelease: data) else {
                 status = .failed
                 return
