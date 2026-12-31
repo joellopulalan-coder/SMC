@@ -310,6 +310,13 @@ static void test_refused_target(void) {
     refuse_targets = false;
     rounds(&c, &s, 1, 100);
     CHECK(fan_mode[0] == 1 && fan_mode[1] == 1);
+
+    // One refusal is no reason to let go of a fan that runs at a good speed.
+    refuse_targets = true;
+    rounds(&c, &s, 1, 100);
+    CHECK(fan_mode[0] == 1 && fan_target[0] == 7000);
+    refuse_targets = false;
+    rounds(&c, &s, 1, 100);
     CHECK(release_all());
 }
 
