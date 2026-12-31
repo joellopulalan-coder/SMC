@@ -57,6 +57,7 @@ static const unsigned INTERVAL_S = 2;
 static const char *LOCK_PATH = "/var/run/smcfan.lock";
 
 #define MAX_SENSORS 256
+#define MAX_FANS 10 // one digit in the key names
 static char cpu_keys[MAX_SENSORS][5], gpu_keys[MAX_SENSORS][5];
 static int n_cpu, n_gpu, n_fans;
 static volatile sig_atomic_t stop;
@@ -82,7 +83,7 @@ static void find_sensors(void) {
         if (k[1] == 'g' && n_gpu < MAX_SENSORS) strcpy(gpu_keys[n_gpu++], k);
     }
     double f;
-    n_fans = smc_read_double("FNum", &f) ? (int)f : 0;
+    n_fans = smc_read_double("FNum", &f) ? (int)fmin(fmax(f, 0), MAX_FANS) : 0;
     if (!smc_read_double("F0md", &f) && smc_read_double("F0Md", &f)) mode_suffix = "Md";
     has_ftst = smc_read_double("Ftst", &f);
 }
@@ -188,15 +189,6 @@ static bool set_target(int fan, double pct) {
     return smc_write_float(ktg, (float)(mn + pct * (mx - mn)));
 }
 
-// Manual mode with a speed. Without the speed the fan would stay at its old target, however hot it
-// gets, so then macOS gets it back until the next round.
-static bool control_fan(int fan, double pct) {
-    if (!set_manual(fan, true)) return false;
-    if (set_target(fan, pct)) return true;
-    set_manual(fan, false);
-    return false;
-}
-
 // Only mode 1 is manual. macOS control reads as 0, and on some M3 and M4 Macs also as 3.
 static bool is_automatic(int fan) {
     char k[5];
@@ -232,6 +224,7 @@ typedef struct {
     bool manual;       // smcfan wants control
     bool held;         // the fans may still be in manual mode
     int refused;       // rounds in a row in which the SMC refused writes
+    int no_speed;      // rounds in a row in which a fan was in manual mode but refused its speed
     int pause;         // rounds left before trying to unlock again
 } Control;
 
@@ -254,7 +247,17 @@ static double control_step(const Config *c, Control *s, double hot, bool log) {
     if (want) {
         // Set again every round: after sleep/wake the SMC may fall back to automatic.
         s->held = true;
-        for (int f = 0; f < n_fans; f++) ok &= control_fan(f, pct);
+        bool refused[MAX_FANS] = {false}, any = false;
+        for (int f = 0; f < n_fans; f++) {
+            if (!set_manual(f, true)) ok = false;
+            else if (!set_target(f, pct)) ok = false, refused[f] = any = true;
+        }
+        s->no_speed = any ? s->no_speed + 1 : 0;
+        // Such a fan stays at its old target, however hot it gets. After a second refusal macOS
+        // gets it back until the next round.
+        for (int f = 0; s->no_speed > 1 && f < n_fans; f++) {
+            if (refused[f]) set_manual(f, false);
+        }
     } else if (s->held) {
         ok = release_all(); // when refused, tried again next round
         s->held = !ok;
