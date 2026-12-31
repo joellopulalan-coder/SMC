@@ -31,6 +31,9 @@ enum Render {
     }
 
     @MainActor static func save(_ view: some View, _ size: CGSize, _ heat: Heat, _ dark: Bool, _ file: URL) {
+        // The light screens also show the notice of a newer version.
+        UserDefaults.standard.set(!dark, forKey: UpdateChecker.enabledKey)
+        UserDefaults.standard.set("99.0", forKey: "updateLatestVersion")
         UserDefaults.standard.set(heat == .cool ? "balanced" : "performance", forKey: "profile")
         UserDefaults.standard.set("temperature,fanSpeed,cpuGraph,systemPower", forKey: MenuBarItem.storageKey)
         let monitor = SensorMonitor(), stress = StressTest()
@@ -39,7 +42,7 @@ enum Render {
 
         let root = view
             .environmentObject(monitor).environmentObject(SettingsStore())
-            .environmentObject(HelperManager()).environmentObject(stress)
+            .environmentObject(HelperManager()).environmentObject(stress).environmentObject(UpdateChecker())
             .frame(width: size.width).frame(height: size.height > 0 ? size.height : nil)
             .background(dark ? Color(white: 0.13) : Color(white: 0.96))
             .environment(\.colorScheme, dark ? .dark : .light)

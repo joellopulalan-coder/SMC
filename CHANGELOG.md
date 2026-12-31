@@ -4,6 +4,22 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
+### Added
+
+- Update check: SMC Fan can tell you when there is a new version, in the dashboard and the menu bar panel. Off by default; turn it on under **Settings**, or click **Check now**. It only tells you; downloading is up to you.
+- Tests for the fan curve, the config file and the update check, run by CI and `Scripts/test.sh`.
+
+### Fixed
+
+- The background service could miss a change made within the same second as the previous one, for example the last bit of dragging a curve slider or two quick profile switches. The fans then kept following the older setting until the next change.
+- The background service ignores values in its config file that aren't finite numbers (`nan`, `inf`), which could reach the fan speed calculation.
+
+### Changed
+
+- The app no longer redraws its views every 3 seconds when nothing about the background service changed.
+
 ## [1.3.0] - 2026-12-31
 
 ### Changed
@@ -72,7 +88,8 @@ The first public release.
 
 - About 1% CPU and 50 MB with only the menu bar visible; the background service uses about 0.2% CPU and under 2 MB.
 
-[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.0.1...v1.1.0

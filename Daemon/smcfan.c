@@ -108,10 +108,11 @@ static bool load_config(const char *path, Config *c) {
         if (sscanf(line, "mode=%15s", mode) == 1) {
             next.mode = !strcmp(mode, "off") ? MODE_OFF : !strcmp(mode, "max") ? MODE_MAX : MODE_CURVE;
         } else if (sscanf(line, "takeover=%lf", &a) == 1) {
-            next.takeover = a;
+            if (isfinite(a)) next.takeover = a; // %lf also accepts "nan" and "inf"
         } else if (sscanf(line, "release=%lf", &a) == 1) {
-            next.release = a;
+            if (isfinite(a)) next.release = a;
         } else if (sscanf(line, "point=%lf:%lf", &a, &b) == 2 && next.n < MAX_POINTS) {
+            if (!isfinite(a) || !isfinite(b)) continue;
             next.temp[next.n] = a;
             next.pct[next.n] = fmin(fmax(b / 100.0, 0), 1);
             next.n++;
@@ -212,9 +213,23 @@ static void on_signal(int sig) {
     stop = 1;
 }
 
-static time_t config_mtime(const char *path) {
+// Tells whether the config file was replaced or changed since the last look. The app writes a new
+// file on every save, several times a second while a curve slider moves, so whole seconds won't do.
+typedef struct {
+    ino_t inode;
+    off_t size;
+    struct timespec modified;
+} ConfigStamp;
+
+static ConfigStamp config_stamp(const char *path) {
     struct stat st;
-    return stat(path, &st) == 0 ? st.st_mtime : 0;
+    if (stat(path, &st) != 0) return (ConfigStamp){0};
+    return (ConfigStamp){st.st_ino, st.st_size, st.st_mtimespec};
+}
+
+static bool same_stamp(ConfigStamp a, ConfigStamp b) {
+    return a.inode == b.inode && a.size == b.size &&
+           a.modified.tv_sec == b.modified.tv_sec && a.modified.tv_nsec == b.modified.tv_nsec;
 }
 
 // config_path NULL: default curve with live output (run). Otherwise daemon mode with log lines.
@@ -238,7 +253,7 @@ static int control_loop(const char *config_path) {
     release_all();
 
     Config cfg = DEFAULT_CONFIG;
-    time_t loaded_mtime = -1;
+    ConfigStamp loaded = {0};
     bool manual = false, write_failed = false;
     double smooth = 0;
     bool live = config_path == NULL;
@@ -251,9 +266,9 @@ static int control_loop(const char *config_path) {
 
     while (!stop) {
         if (config_path) {
-            time_t m = config_mtime(config_path);
-            if (m != loaded_mtime) {
-                loaded_mtime = m;
+            ConfigStamp now = config_stamp(config_path);
+            if (!same_stamp(now, loaded)) {
+                loaded = now; // taken before reading, so a save in between is picked up next round
                 if (load_config(config_path, &cfg))
                     fprintf(stderr, "Config loaded: mode=%d, takeover %.0f °C, %d points\n",
                             cfg.mode, cfg.takeover, cfg.n);

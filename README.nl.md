@@ -103,6 +103,8 @@ Vereist **macOS 15 Sequoia of nieuwer** en een Mac met **Apple Silicon**. Voor h
 
 **Bijwerken**: vervang de app door de nieuwe versie en open hem. Staat er daarna **Bijwerken** in het dashboard, klik daar dan één keer op, zodat ook de achtergronddienst de nieuwe versie krijgt.
 
+Wil je horen dat er een nieuwe versie is, zet dan **Automatisch op updates controleren** aan bij **Instellingen**, of klik daar op **Nu controleren**. Standaard staat dit uit. De app meldt alleen dat er een nieuwe versie is; downloaden doe je zelf.
+
 Bij elke release staat een SHA-256-checksum. Controleer je download met `shasum -a 256 SMC-Fan-*.zip`.
 
 ### Zelf bouwen
@@ -131,7 +133,7 @@ Klik op het icoon in de menubalk voor het paneel, en op **Dashboard openen** voo
 | **Activiteit** | van welke apps de belasting komt |
 | **Fans** | de profielen en de fancurve |
 | **Test** | de stresstest en de resultaten |
-| **Instellingen** | wat er in de menubalk staat, de achtergronddienst en openen bij inloggen |
+| **Instellingen** | wat er in de menubalk staat, de achtergronddienst, openen bij inloggen en controleren op updates |
 
 ### Profielen
 
@@ -280,6 +282,7 @@ sudo launchctl bootout system/local.smcfan; sudo rm -f /Library/LaunchDaemons/lo
 
 ## Veiligheid
 
+- **Geen verbindingen, tenzij jij dat wilt.** Alleen de updatecheck gebruikt internet. Die staat standaard uit en vraagt GitHub hooguit één keer per dag naar het nieuwste versienummer. Geen telemetrie, geen accounts.
 - SMC Fan verandert alleen de **fanmodus en het doeltoerental**. Nooit spanningen, stroomlimieten of firmware.
 - Apple's eigen thermische beveiliging blijft altijd werken: de chip throttlet en in het uiterste geval schakelt de Mac uit voordat er schade ontstaat.
 - De fans gaan **altijd terug naar macOS** als de dienst stopt, wordt verwijderd of herstart.

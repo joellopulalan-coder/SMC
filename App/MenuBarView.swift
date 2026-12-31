@@ -34,6 +34,7 @@ struct MenuBarView: View {
                 }
                 .card(padding: 12, radius: Self.radius)
             }
+            UpdateNotice(radius: Self.radius)
 
             HStack(spacing: 8) {
                 Button {
