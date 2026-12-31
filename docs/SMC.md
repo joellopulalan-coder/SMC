@@ -27,7 +27,7 @@ All temperatures are `flt` in °C. SMC Fan uses the CPU and GPU groups; the othe
 
 | Prefix | Count | What it seems to measure | Used by SMC Fan |
 |---|---|---|---|
-| `Tp**` | 23 | CPU cores (performance and efficiency clusters) | ✅ CPU |
+| `Tp**` | 23 | CPU cores (all core types) | ✅ CPU |
 | `Tg**` | 84 | GPU | ✅ GPU |
 | `Tm**` | ~40 | memory / SoC fabric | |
 | `Ts**` | ~15 | SoC | |

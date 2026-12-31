@@ -8,7 +8,7 @@ SMC Fan was developed on one Mac (14" M5 Max). Reports from other Macs are the m
 
 - the output of `sysctl -n hw.model machdep.cpu.brand_string` and `sw_vers`;
 - `smcfan keys F` (fan keys) and `smcfan status`;
-- whether profiles work: does the dashboard show "SMC Fan" on the fan cards under load, and what does `/var/log/smcfan.log` say?
+- whether profiles work: does the main card say "SMC Fan" with a percentage under load, instead of "macOS in control", and what does `/var/log/smcfan.log` say?
 
 See [docs/SMC.md](docs/SMC.md) for what the keys mean.
 
@@ -33,6 +33,12 @@ sudo build/smcfan run
 ```
 
 Press Ctrl-C to stop; the fans go back to macOS. Re-install the service from the app afterwards.
+
+### Looking at the UI
+
+`Scripts/render.sh [folder] [language]` draws every screen to PNG files with made-up readings, without opening a window — handy for checking a change in light, dark, narrow and Dutch in ten seconds. Two things it can't show: real Liquid Glass and how the app behaves, so also look at the running app. Run `Scripts/readme_images.sh` when the README images should change.
+
+The shared look lives in `App/Theme.swift`. Keep glass to the main card and the tab bar, don't animate values between readings, and use white instead of `.primary` on the colored card (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#the-look)).
 
 ## Code style
 
@@ -73,14 +79,14 @@ Text(tr("Fan %@", "\(fan.id + 1)"))
 - One topic per PR, with a short description of what and why.
 - Run `./build.sh` and `python3 Scripts/check_localization.py`.
 - If you touched the fan control: describe how you tested it (which Mac, which profile, what the fans did).
-- If you changed the UI: add a screenshot.
+- If you changed the UI: add a screenshot, from `Scripts/render.sh` or the app. Mind that the Activity tab shows which apps you use.
 - Add a line to the *Unreleased* section of [CHANGELOG.md](CHANGELOG.md).
 
 ## Releasing (maintainers)
 
 1. Update `VERSION` and move the *Unreleased* changelog entries under the new version.
-2. Commit, then tag and push: `git tag v1.2.3 && git push origin v1.2.3`.
-3. The release workflow builds the app, zips it and publishes a GitHub release with the changelog section and checksum.
+2. Merge that to `main` through a PR with a green build, then tag and push: `git tag -a v1.2.3 -m "SMC Fan 1.2.3" && git push origin v1.2.3`. The tag must match `VERSION`.
+3. The release workflow (on `macos-26`, for the Liquid Glass SDK) builds the app, zips it and publishes a GitHub release with the changelog section and checksum.
 
 ## Code of conduct
 

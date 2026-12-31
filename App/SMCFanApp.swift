@@ -1,6 +1,8 @@
 import SwiftUI
 
+#if !RENDER // Scripts/render.sh has its own main
 @main
+#endif
 struct SMCFanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var monitor = SensorMonitor()
@@ -16,7 +18,9 @@ struct SMCFanApp: App {
                 .environmentObject(helper)
                 .environmentObject(stress)
         }
-        .defaultSize(width: 780, height: 760)
+        .defaultSize(width: 1040, height: 860)
+        .windowStyle(.hiddenTitleBar)
+        .windowBackgroundDragBehavior(.enabled)
         .defaultLaunchBehavior(.suppressed) // the menu bar label opens it, except at login
 
         MenuBarExtra {
@@ -128,8 +132,9 @@ func formatBatteryFlow(_ p: PowerReading) -> String? {
     return p.externalConnected ? "AC" : nil
 }
 
+/// Only stands out when there is something to see.
 func temperatureColor(_ t: Double) -> Color {
-    t < 60 ? .green : t < 80 ? .orange : .red
+    t < 60 ? .primary : t < 80 ? .orange : .red
 }
 
 struct MenuBarLabel: View {

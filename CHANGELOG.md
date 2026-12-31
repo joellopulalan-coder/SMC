@@ -4,6 +4,25 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
+### Changed
+
+- New design. The main card takes on the color of the heat (blue, orange, red), like the cover color of a music popup, and shows the fan speed as a waving bar. Liquid Glass on macOS 26 and later, a regular material on macOS 15.
+- The dashboard has five tabs instead of one long page: Overview, Activity, Fans, Test and Settings. The content keeps a readable width on large displays and uses two columns when there is room.
+- The fan profiles are one click away on the main card, in the menu bar panel and in the dashboard.
+- Longer explanations moved behind small info marks.
+- Lighter: the time charts are drawn in one go instead of with Swift Charts, and nothing animates between two readings. With the dashboard open the app uses about 55 MB instead of 200 MB.
+
+### Fixed
+
+- The load chart no longer starts with a false jump from 0%.
+
+### Added
+
+- `Scripts/render.sh` draws every screen to PNG files with made-up readings, without opening a window, and `Scripts/readme_images.sh` redraws the README images with it.
+- The Dutch README is now as complete as the English one, with Dutch screenshots.
+
 ## [1.2.0] - 2026-11-08
 
 ### Added
@@ -53,7 +72,8 @@ The first public release.
 
 - About 1% CPU and 50 MB with only the menu bar visible; the background service uses about 0.2% CPU and under 2 MB.
 
-[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/joellopulalan-coder/SMC/compare/v1.0.0...v1.0.1

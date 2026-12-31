@@ -30,6 +30,10 @@ final class HelperManager: ObservableObject {
     }
 
     func refresh() {
+        #if RENDER
+        state = .running
+        return
+        #else
         let fm = FileManager.default
         guard fm.fileExists(atPath: Self.plistPath), fm.fileExists(atPath: Self.helperPath) else {
             state = .notInstalled
@@ -42,6 +46,7 @@ final class HelperManager: ObservableObject {
             state = Self.daemonHoldsLock() ? .running : .stopped
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
+        #endif
     }
 
     /// The daemon holds an exclusive flock for as long as it runs.

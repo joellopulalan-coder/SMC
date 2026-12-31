@@ -8,11 +8,14 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26 # its SDK has Liquid Glass; the app still runs on macOS 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # build.sh derives the build number from the commit count
+
+      - name: Check that the SDK has Liquid Glass
+        run: test "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -ge 26
 
       - name: Check translations
         run: python3 Scripts/check_localization.py

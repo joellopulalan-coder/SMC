@@ -261,3 +261,12 @@ final class StressTest: ObservableObject {
         UserDefaults.standard.set(try? JSONEncoder().encode(results), forKey: Self.resultsKey)
     }
 }
+
+#if RENDER
+extension StressTest {
+    /// Made-up state for Scripts/render.sh; loads nothing.
+    func show(running: Bool, results: [StressResult]) {
+        (self.running, elapsed, cpuScore, gpuScore, self.results) = (running, 68, 431, 7900, results)
+    }
+}
+#endif
