@@ -92,7 +92,7 @@ Text(tr("Fan %@", "\(fan.id + 1)"))
 
 ## Releasing (maintainers)
 
-1. Update `VERSION` and move the *Unreleased* changelog entries under the new version.
+1. Update `VERSION` and move the *Unreleased* changelog entries under the new version. Run `Scripts/readme_images.sh`: the Settings image shows the version.
 2. Merge that to `main` through a PR with a green build, then tag and push: `git tag -a v1.2.3 -m "SMC Fan 1.2.3" && git push origin v1.2.3`. The tag must match `VERSION`.
 3. The release workflow (on `macos-26`, for the Liquid Glass SDK) builds the app, zips it and publishes a GitHub release with the changelog section and checksum.
 
