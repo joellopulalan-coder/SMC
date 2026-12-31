@@ -4,6 +4,8 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
 ### Changed
 
 - New design. The main card takes on the color of the heat (blue, orange, red), like the cover color of a music popup, and shows the fan speed as a waving bar. Liquid Glass on macOS 26 and later, a regular material on macOS 15.
@@ -69,7 +71,8 @@ The first public release.
 
 - About 1% CPU and 50 MB with only the menu bar visible; the background service uses about 0.2% CPU and under 2 MB.
 
-[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/joellopulalan-coder/SMC/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/joellopulalan-coder/SMC/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/joellopulalan-coder/SMC/compare/v1.0.0...v1.0.1
