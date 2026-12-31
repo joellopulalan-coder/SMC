@@ -103,6 +103,8 @@ enum MenuBarItem: String, CaseIterable, Identifiable {
         }
     }
 
+    var needsFans: Bool { self == .fanSpeed || self == .profile }
+
     static func parse(_ raw: String) -> Set<MenuBarItem> {
         Set(raw.split(separator: ",").compactMap { MenuBarItem(rawValue: String($0)) })
     }
@@ -162,7 +164,7 @@ struct MenuBarLabel: View {
         // Shortfall first, unless charging/discharging already shows it.
         if let d = overdraw, !items.contains(.batteryPower) { parts.append("−" + formatWatts(d)) }
         if items.contains(.temperature) { parts.append("\(Int(monitor.hottest.rounded()))°") }
-        if items.contains(.fanSpeed) { parts.append(formatRPM(monitor.averageRPM)) }
+        if items.contains(.fanSpeed), !monitor.fanless { parts.append(formatRPM(monitor.averageRPM)) }
         if items.contains(.cpuLoad) { parts.append("CPU \(Int((monitor.cpuLoad * 100).rounded()))%") }
         if items.contains(.gpuLoad), let g = monitor.gpuLoad { parts.append("GPU \(Int((g * 100).rounded()))%") }
         if items.contains(.systemPower), let w = p.system { parts.append(formatWatts(w)) }
@@ -174,6 +176,7 @@ struct MenuBarLabel: View {
     private var symbol: String {
         if overdraw != nil { return "bolt.trianglebadge.exclamationmark" }
         if stress.running { return "flame.fill" }
+        if monitor.fanless { return "thermometer.medium" }
         if MenuBarItem.parse(itemsRaw).contains(.profile) { return settings.profile.symbol }
         return monitor.anyManual ? "fan.fill" : "fan"
     }

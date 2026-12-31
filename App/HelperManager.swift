@@ -9,6 +9,9 @@ final class HelperManager: ObservableObject {
     static let plistPath = "/Library/LaunchDaemons/local.smcfan.plist"
     static let lockPath = "/var/run/smcfan.lock"
 
+    #if RENDER
+    static var shown = State.running // what Scripts/render.sh draws
+    #endif
     @Published private(set) var state: State = .notInstalled
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
     @Published var lastError: String?
@@ -40,7 +43,7 @@ final class HelperManager: ObservableObject {
 
     private static func currentState() -> State {
         #if RENDER
-        return .running
+        return shown
         #else
         let fm = FileManager.default
         guard fm.fileExists(atPath: plistPath), fm.fileExists(atPath: helperPath) else { return .notInstalled }

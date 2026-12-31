@@ -7,7 +7,9 @@ struct StressTab: View {
 
     var body: some View {
         Panel(tr("Stress test")) {
-            Text(tr("Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat. Run the same test with different fan profiles to compare them."))
+            Text(monitor.fanless
+                 ? tr("Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat.")
+                 : tr("Fully loads the CPU and/or GPU and measures how much performance your Mac loses to heat. Run the same test with different fan profiles to compare them."))
                 .font(.subheadline).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -33,7 +35,7 @@ struct StressTab: View {
                     Button { stress.stop() } label: { Label(tr("Stop"), systemImage: "stop.fill") }
                         .buttonStyle(PillButtonStyle(tint: Color(hex: 0xC81E1E), prominent: true))
                 } else {
-                    Button { stress.start(monitor: monitor, profile: settings.profile.title) } label: {
+                    Button { stress.start(monitor: monitor, profile: monitor.fanless ? monitor.topology.chip : settings.profile.title) } label: {
                         Label(tr("Start test"), systemImage: "play.fill")
                     }
                     .buttonStyle(PillButtonStyle(prominent: true))
@@ -72,7 +74,7 @@ struct StressTab: View {
                     StatTile(title: tr("GPU score"), value: f.0, unit: f.1, detail: "Metal compute")
                 }
                 StatTile(title: tr("Hottest sensor"), value: "\(Int(monitor.hottest.rounded()))", unit: "°C",
-                         detail: tr("fans %@", formatRPM(monitor.averageRPM)), tint: temperatureColor(monitor.hottest))
+                         detail: monitor.fanless ? tr("This Mac has no fans") : tr("fans %@", formatRPM(monitor.averageRPM)), tint: temperatureColor(monitor.hottest))
                 StatTile(title: tr("Power draw"), value: "\(Int((monitor.power.system ?? 0).rounded()))", unit: "W",
                          detail: monitor.overdraw.map { tr("battery adds %@", formatWatts($0)) } ?? tr("adapter keeps up"),
                          tint: monitor.overdraw == nil ? .primary : .orange)
