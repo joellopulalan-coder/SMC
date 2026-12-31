@@ -188,6 +188,15 @@ static bool set_target(int fan, double pct) {
     return smc_write_float(ktg, (float)(mn + pct * (mx - mn)));
 }
 
+// Manual mode with a speed. Without the speed the fan would stay at its old target, however hot it
+// gets, so then macOS gets it back until the next round.
+static bool control_fan(int fan, double pct) {
+    if (!set_manual(fan, true)) return false;
+    if (set_target(fan, pct)) return true;
+    set_manual(fan, false);
+    return false;
+}
+
 // Only mode 1 is manual. macOS control reads as 0, and on some M3 and M4 Macs also as 3.
 static bool is_automatic(int fan) {
     char k[5];
@@ -233,10 +242,11 @@ static double control_step(const Config *c, Control *s, double hot, bool log) {
                 (c->mode == MODE_CURVE && s->smooth >= (s->manual ? c->release : c->takeover));
     double pct = c->mode == MODE_MAX ? 1.0 : curve_pct(c, s->smooth);
     if (want && !s->manual && log) fprintf(stderr, "%.1f °C: taken over\n", s->smooth);
+    if (want != s->manual) s->refused = 0; // refusals while handing back say nothing about taking over
     s->manual = want;
-    if (!want) s->pause = 0;
     if (s->pause > 0) {
         s->pause--;
+        if (s->held) s->held = !release_all(); // macOS should have the fans during the pause
         return pct;
     }
 
@@ -244,7 +254,7 @@ static double control_step(const Config *c, Control *s, double hot, bool log) {
     if (want) {
         // Set again every round: after sleep/wake the SMC may fall back to automatic.
         s->held = true;
-        for (int f = 0; f < n_fans; f++) ok &= set_manual(f, true) && set_target(f, pct);
+        for (int f = 0; f < n_fans; f++) ok &= control_fan(f, pct);
     } else if (s->held) {
         ok = release_all(); // when refused, tried again next round
         s->held = !ok;

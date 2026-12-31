@@ -12,7 +12,7 @@ static bool needs_unlock;
 static int unlock_tries, unlock_after = 6;
 
 // A made-up SMC with two fans, instead of Core/smc.c. refuse_writes makes it reject every write.
-static bool refuse_writes;
+static bool refuse_writes, refuse_targets;
 static int refuse_next; // or only this many
 static double fan_mode[2], fan_target[2], force_test;
 
@@ -51,7 +51,7 @@ bool smc_write_u8(const char *key, uint8_t v) {
 }
 
 bool smc_write_float(const char *key, float v) {
-    if (refuse_writes || strcmp(key + 2, "Tg")) return false;
+    if (refuse_writes || refuse_targets || strcmp(key + 2, "Tg")) return false;
     fan_target[key[1] - '0'] = v;
     return true;
 }
@@ -247,6 +247,72 @@ static void test_older_macs(void) {
     fan_mode[0] = fan_mode[1] = 0;
 }
 
+static void rounds(const Config *c, Control *s, int n, double hot) {
+    for (int i = 0; i < n; i++) control_step(c, s, hot, false);
+}
+
+/// The unlock gives up for a minute when a Mac keeps refusing. That may never keep the fans or Ftst stuck.
+static void test_pause(void) {
+    Config c = DEFAULT_CONFIG;
+    n_fans = 2;
+    has_ftst = needs_unlock = true;
+    c.mode = MODE_MAX;
+
+    // Refused while in manual mode, hand-back included: keep handing back during the pause.
+    Control s = {0};
+    unlock_after = 0;
+    rounds(&c, &s, 3, 90);
+    CHECK(fan_mode[0] == 1);
+    refuse_writes = true;
+    rounds(&c, &s, REFUSALS_BEFORE_REPORT, 90);
+    CHECK(s.pause > 0 && fan_mode[0] == 1);
+    refuse_writes = false;
+    rounds(&c, &s, 1, 90);
+    CHECK(fan_mode[0] != 1 && fan_mode[1] != 1 && force_test == 0);
+
+    // Refusals while handing back don't count for the next unlock.
+    s = (Control){0};
+    unlock_after = 0;
+    rounds(&c, &s, 3, 90);
+    c.mode = MODE_OFF;
+    refuse_writes = true;
+    rounds(&c, &s, REFUSALS_BEFORE_REPORT + 5, 90);
+    refuse_writes = false;
+    unlock_after = 1000000;
+    fan_mode[0] = fan_mode[1] = 3;
+    force_test = 0;
+    c.mode = MODE_MAX;
+    rounds(&c, &s, REFUSALS_BEFORE_REPORT, 90);
+    CHECK(s.pause > 0 && force_test == 0);
+
+    // Switching off and on again doesn't cut the pause short.
+    c.mode = MODE_OFF;
+    rounds(&c, &s, 2, 90);
+    c.mode = MODE_MAX;
+    rounds(&c, &s, 2, 90);
+    CHECK(s.pause > 0 && force_test == 0);
+
+    unlock_after = 6;
+    CHECK(release_all());
+    has_ftst = needs_unlock = false;
+    fan_mode[0] = fan_mode[1] = 0;
+}
+
+/// Manual mode without a speed would leave the fan at its old target, however hot it gets.
+static void test_refused_target(void) {
+    Config c = DEFAULT_CONFIG;
+    c.mode = MODE_MAX;
+    Control s = {0};
+    n_fans = 2;
+    refuse_targets = true;
+    rounds(&c, &s, 3, 100);
+    CHECK(fan_mode[0] == 0 && fan_mode[1] == 0);
+    refuse_targets = false;
+    rounds(&c, &s, 1, 100);
+    CHECK(fan_mode[0] == 1 && fan_mode[1] == 1);
+    CHECK(release_all());
+}
+
 /// Sensors of cores that are asleep read 0 or less; they must count once the core wakes up.
 static void test_sleeping_sensors(void) {
     n_cpu = n_gpu = 0;
@@ -270,6 +336,8 @@ int main(void) {
     test_strange_files();
     test_control();
     test_older_macs();
+    test_pause();
+    test_refused_target();
     test_sleeping_sensors();
     unlink(path);
     if (failures) printf("daemon: %d checks failed\n", failures);
