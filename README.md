@@ -81,7 +81,7 @@ It was born out of a simple question — *"why pay $10 for a fan app when we can
 
 **Built to stay out of the way**
 - About **1% CPU and 40 MB** while running in the menu bar; the background service uses **~0.2% CPU and under 2 MB**. See [Resource usage](#resource-usage).
-- Available in **English and Dutch**, following your macOS language.
+- Available in **English, Dutch, German, French and Spanish**, following your macOS language. Spotted an odd translation? [Tell us](CONTRIBUTING.md#localization) — the last three haven't been checked by native speakers yet.
 - A command-line tool (`smcfan`) for status, scripting and hardware reports.
 
 ## Compatibility
@@ -393,7 +393,8 @@ Contributions are very welcome — especially **hardware reports from other Macs
 
 - [ ] Hardware support confirmed on M1–M4 MacBook Pros
 - [ ] Signed and notarized releases
-- [ ] More languages
+- [x] German, French and Spanish
+- [ ] Those translations checked by native speakers
 - [ ] Per-fan curves
 - [ ] Desktop widget
 - [x] Automatic update check

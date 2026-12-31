@@ -4,6 +4,10 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- German, French and Spanish translations. They haven't been checked by native speakers yet; corrections are welcome.
+
 ## [1.4.0] - 2026-12-31
 
 ### Added
