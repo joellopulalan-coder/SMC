@@ -204,7 +204,8 @@ final class SensorMonitor: ObservableObject {
                 self.reader = reader
                 self.battery = battery
                 self.topology = topology
-                self.fanless = reader.available && reader.fanCount == 0
+                // Two keys, so one failed read never hides the controls of a Mac that has fans.
+                self.fanless = reader.available && reader.fanCount == 0 && reader.read("F0Ac") == nil
                 self.ready = reader.available
                 self.poll()
                 self.schedule()
