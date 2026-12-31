@@ -14,7 +14,8 @@ final class HelperManager: ObservableObject {
     #endif
     @Published private(set) var state: State = .notInstalled
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @Published var lastError: String?
+    @Published var lastError: String? // of installing or removing the service
+    @Published private(set) var loginError: String?
 
     private var timer: Timer?
 
@@ -73,7 +74,13 @@ final class HelperManager: ObservableObject {
             lastError = tr("Installation files are missing from the app.")
             return false
         }
-        return runPrivileged([script, daemon, NSUserName()])
+        guard runPrivileged([script, daemon, NSUserName()]) else { return false }
+        // The service needs a moment to start. Without waiting, the app would say it has stopped.
+        for _ in 0..<20 where state == .stopped {
+            usleep(100_000)
+            refresh()
+        }
+        return true
     }
 
     func uninstall() {
@@ -84,9 +91,9 @@ final class HelperManager: ObservableObject {
     func setLaunchAtLogin(_ on: Bool) {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-            lastError = nil
+            loginError = nil
         } catch {
-            lastError = tr("Couldn't change open at login: %@", error.localizedDescription)
+            loginError = tr("Couldn't change open at login: %@", error.localizedDescription)
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
