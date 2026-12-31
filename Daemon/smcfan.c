@@ -57,6 +57,7 @@ static const unsigned INTERVAL_S = 2;
 static const char *LOCK_PATH = "/var/run/smcfan.lock";
 
 #define MAX_SENSORS 256
+#define MAX_FANS 10 // one digit in the key names
 static char cpu_keys[MAX_SENSORS][5], gpu_keys[MAX_SENSORS][5];
 static int n_cpu, n_gpu, n_fans;
 static volatile sig_atomic_t stop;
@@ -65,6 +66,10 @@ static volatile sig_atomic_t stop;
 static const char *mode_suffix = "md";
 // Earlier Apple Silicon may only accept manual mode after "Ftst" (force test) is set to 1.
 static bool has_ftst, ftst_set;
+// How many rounds in a row writes may fail before that is worth reporting. The unlock through Ftst
+// reportedly takes up to 15 seconds, so there the first refusals are normal.
+static const int REFUSALS_BEFORE_REPORT = 10;
+static const int PAUSE_ROUNDS = 30; // after a failed unlock
 
 static void find_sensors(void) {
     uint32_t n = smc_key_count();
@@ -72,12 +77,13 @@ static void find_sensors(void) {
         char k[5];
         double t;
         if (!smc_key_at(i, k) || k[0] != 'T') continue;
-        if (!smc_read_double(k, &t) || t < 10 || t > 130) continue;
+        // Any value will do: sensors of sleeping cores read 0 or less. read_group skips those.
+        if (!smc_read_double(k, &t)) continue;
         if (k[1] == 'p' && n_cpu < MAX_SENSORS) strcpy(cpu_keys[n_cpu++], k);
         if (k[1] == 'g' && n_gpu < MAX_SENSORS) strcpy(gpu_keys[n_gpu++], k);
     }
     double f;
-    n_fans = smc_read_double("FNum", &f) ? (int)f : 0;
+    n_fans = smc_read_double("FNum", &f) ? (int)fmin(fmax(f, 0), MAX_FANS) : 0;
     if (!smc_read_double("F0md", &f) && smc_read_double("F0Md", &f)) mode_suffix = "Md";
     has_ftst = smc_read_double("Ftst", &f);
 }
@@ -161,9 +167,12 @@ static void fan_key(char out[5], int fan, const char *suffix) {
 
 static bool set_manual(int fan, bool manual) {
     char k[5];
+    double ftst;
     fan_key(k, fan, mode_suffix);
     if (smc_write_u8(k, manual ? 1 : 0)) return true;
-    if (manual && has_ftst && !ftst_set && smc_write_u8("Ftst", 1)) {
+    // Read Ftst instead of remembering it: sleep reportedly resets it. The SMC may need several
+    // seconds to accept manual mode after this; the next rounds try again.
+    if (manual && has_ftst && smc_read_double("Ftst", &ftst) && ftst == 0 && smc_write_u8("Ftst", 1)) {
         ftst_set = true;
         return smc_write_u8(k, 1);
     }
@@ -180,11 +189,12 @@ static bool set_target(int fan, double pct) {
     return smc_write_float(ktg, (float)(mn + pct * (mx - mn)));
 }
 
+// Only mode 1 is manual. macOS control reads as 0, and on some M3 and M4 Macs also as 3.
 static bool is_automatic(int fan) {
     char k[5];
     double mode;
     fan_key(k, fan, mode_suffix);
-    return smc_read_double(k, &mode) && mode == 0;
+    return smc_read_double(k, &mode) && mode != 1;
 }
 
 // Hands all fans back to macOS. False if one is still in manual mode because the SMC refused.
@@ -213,7 +223,9 @@ typedef struct {
     double smooth;
     bool manual;       // smcfan wants control
     bool held;         // the fans may still be in manual mode
-    bool write_failed; // already reported
+    int refused;       // rounds in a row in which the SMC refused writes
+    int no_speed;      // rounds in a row in which a fan was in manual mode but refused its speed
+    int pause;         // rounds left before trying to unlock again
 } Control;
 
 // One round of the control loop: hot is the hottest sensor. Returns the fan percentage (0..1).
@@ -223,20 +235,45 @@ static double control_step(const Config *c, Control *s, double hot, bool log) {
                 (c->mode == MODE_CURVE && s->smooth >= (s->manual ? c->release : c->takeover));
     double pct = c->mode == MODE_MAX ? 1.0 : curve_pct(c, s->smooth);
     if (want && !s->manual && log) fprintf(stderr, "%.1f °C: taken over\n", s->smooth);
+    if (want != s->manual) s->refused = 0; // refusals while handing back say nothing about taking over
     s->manual = want;
+    if (s->pause > 0) {
+        s->pause--;
+        if (s->held) s->held = !release_all(); // macOS should have the fans during the pause
+        return pct;
+    }
 
     bool ok = true;
     if (want) {
         // Set again every round: after sleep/wake the SMC may fall back to automatic.
         s->held = true;
-        for (int f = 0; f < n_fans; f++) ok &= set_manual(f, true) && set_target(f, pct);
+        bool refused[MAX_FANS] = {false}, any = false;
+        for (int f = 0; f < n_fans; f++) {
+            if (!set_manual(f, true)) ok = false;
+            else if (!set_target(f, pct)) ok = false, refused[f] = any = true;
+        }
+        s->no_speed = any ? s->no_speed + 1 : 0;
+        // Such a fan stays at its old target, however hot it gets. After a second refusal macOS
+        // gets it back until the next round.
+        for (int f = 0; s->no_speed > 1 && f < n_fans; f++) {
+            if (refused[f]) set_manual(f, false);
+        }
     } else if (s->held) {
         ok = release_all(); // when refused, tried again next round
         s->held = !ok;
         if (ok && log) fprintf(stderr, "%.1f °C: back to macOS\n", s->smooth);
     }
-    if (!ok && !s->write_failed) fprintf(stderr, "The SMC refuses writes to the fans.\n");
-    s->write_failed = !ok;
+    int limit = has_ftst ? REFUSALS_BEFORE_REPORT : 1;
+    s->refused = ok ? 0 : s->refused < limit ? s->refused + 1 : limit + 1;
+    if (s->refused == limit) {
+        fprintf(stderr, "The SMC refuses writes to the fans.\n");
+        if (want && has_ftst) {
+            // Ftst makes macOS keep off the fans. Don't leave it on while we can't control them either.
+            release_all();
+            s->pause = PAUSE_ROUNDS;
+            s->refused = 0;
+        }
+    }
     return pct;
 }
 
@@ -255,7 +292,7 @@ static void print_status(void) {
         fan_key(k, f, "Mx"); smc_read_double(k, &mx);
         fan_key(k, f, mode_suffix); smc_read_double(k, &md);
         printf("Fan %d  %4.0f rpm  (target %4.0f, range %4.0f-%4.0f)  %s\n",
-               f, ac, tg, mn, mx, md ? "manual" : "macOS");
+               f, ac, tg, mn, mx, md == 1 ? "manual" : "macOS");
     }
 }
 

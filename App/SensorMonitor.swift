@@ -94,7 +94,8 @@ final class SMCReader {
         for i in 0..<smc_key_count() {
             guard smc_key_at(i, &buf) else { continue }
             let key = String(cString: buf)
-            guard key.hasPrefix("T"), let t = read(key), (10...130).contains(t) else { continue }
+            // Any value will do: sensors of sleeping cores read 0 or less. group() skips those.
+            guard key.hasPrefix("Tp") || key.hasPrefix("Tg"), read(key) != nil else { continue }
             if key.hasPrefix("Tp") { cpuKeys.append(key) }
             if key.hasPrefix("Tg") { gpuKeys.append(key) }
         }
@@ -127,7 +128,7 @@ final class SMCReader {
                        target: read("F\(i)Tg") ?? 0,
                        minRPM: read("F\(i)Mn") ?? 0,
                        maxRPM: read("F\(i)Mx") ?? 0,
-                       manual: (read("F\(i)\(modeSuffix)") ?? 0) != 0)
+                       manual: (read("F\(i)\(modeSuffix)") ?? 0) == 1) // macOS: 0, or 3 on some M3 and M4
         }
     }
 }
