@@ -108,8 +108,7 @@ private struct CoreStrip: View {
                 .help(type.title)
             }
         }
-        .accessibilityElement()
-        .accessibilityLabel(tr("CPU load"))
+        .accessibilityHidden(true) // the CPU tile has the load
     }
 }
 

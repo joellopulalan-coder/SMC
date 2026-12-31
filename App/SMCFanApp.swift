@@ -143,7 +143,7 @@ func formatBatteryFlow(_ p: PowerReading) -> String? {
 
 /// Only stands out when there is something to see.
 func temperatureColor(_ t: Double) -> Color {
-    t < 60 ? .primary : t < 80 ? .orange : .red
+    t < 60 ? .primary : t < 80 ? .warmText : .hotText
 }
 
 struct MenuBarLabel: View {
@@ -265,6 +265,7 @@ enum MenuBarIcon {
             return true
         }
         image.isTemplate = true
+        image.accessibilityDescription = "SMC Fan"
         return image
     }
 }

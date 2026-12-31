@@ -46,6 +46,17 @@ extension Color {
     init(hex: UInt32) {
         self.init(.sRGB, red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
     }
+
+    // For text and figures: system orange and red are too light to read on a light background.
+    // At least 4.5:1 on every card and tile.
+    static let warmText = Color(light: 0x9A3004, dark: 0xFF9230)
+    static let hotText = Color(light: 0xAE1717, dark: 0xFF7B76)
+
+    private init(light: UInt32, dark: UInt32) {
+        self.init(nsColor: NSColor(name: nil) {
+            NSColor(Color(hex: $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light))
+        })
+    }
 }
 
 /// Shared measurements. Things inside a card are concentric with it: outer radius minus the gap.

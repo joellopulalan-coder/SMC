@@ -14,6 +14,8 @@ All notable changes to SMC Fan are listed here. The format follows [Keep a Chang
 - The orange notice in the dashboard also has a button when the service has stopped, and says why installing failed.
 - On a Mac without a battery, the app no longer says it runs on battery without an adapter.
 - A stress test with an end keeps the Mac awake; any test stops when the Mac goes to sleep instead of resuming by itself afterwards.
+- Orange and red figures are darker in light mode, so they are easier to read.
+- VoiceOver names the point and the unit of each curve slider and moves it one step at a time, and skips the separate core bars.
 
 ### Security
 

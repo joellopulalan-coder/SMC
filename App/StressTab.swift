@@ -36,7 +36,7 @@ struct StressTab: View {
             HStack {
                 if stress.gpuUnavailable {
                     Label(tr("GPU test unavailable (Metal couldn't start)."), systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(Color.warmText)
                 }
                 Spacer()
                 if stress.running {
@@ -85,7 +85,7 @@ struct StressTab: View {
                          detail: monitor.fanless ? tr("This Mac has no fans") : tr("fans %@", formatRPM(monitor.averageRPM)), tint: temperatureColor(monitor.hottest))
                 StatTile(title: tr("Power draw"), value: "\(Int((monitor.power.system ?? 0).rounded()))", unit: "W",
                          detail: monitor.overdraw.map { tr("battery adds %@", formatWatts($0)) } ?? tr("adapter keeps up"),
-                         tint: monitor.overdraw == nil ? .primary : .orange)
+                         tint: monitor.overdraw == nil ? .primary : .warmText)
             }
         }
     }
@@ -138,7 +138,7 @@ private struct ResultRow: View {
     private func score(_ title: String, _ start: Double?, _ drop: Double?) -> some View {
         let f = start.map(formatFlops)
         return cell(title, f.map { "\($0.0) \($0.1)" } ?? "–",
-                    drop.map { $0 < 1 ? "±0%" : "−\(Int($0.rounded()))%" } ?? "", (drop ?? 0) >= 5 ? .orange : .secondary)
+                    drop.map { $0 < 1 ? "±0%" : "−\(Int($0.rounded()))%" } ?? "", (drop ?? 0) >= 5 ? .warmText : .secondary)
             .frame(width: 104, alignment: .trailing)
     }
 

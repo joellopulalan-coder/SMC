@@ -112,7 +112,7 @@ private struct ServicePanel: View {
             set: { helper.setLaunchAtLogin($0) }
         ))
         ForEach([helper.lastError, helper.loginError].compactMap { $0 }, id: \.self) { error in
-            Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(.red)
+            Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(Color.hotText)
         }
     }
 
